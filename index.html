@@ -657,7 +657,9 @@ sb.auth.onAuthStateChange((event,session)=>{
     render();
     return;
   }
-  if(session)syncOnLogin();else{ring();if(document.getElementById('sheet').classList.contains('on'))document.getElementById('sheet').classList.remove('on')}
+  if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){if(session)syncOnLogin();else{ring();if(document.getElementById('sheet').classList.contains('on'))document.getElementById('sheet').classList.remove('on')}}
+  // outros eventos (ex.: TOKEN_REFRESHED) só atualizam AUTH.session (acima) — não repetem o merge,
+  // senão o progresso remoto (possivelmente desatualizado) reverte a navegação em andamento.
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden')flushSync();

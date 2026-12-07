@@ -68,3 +68,9 @@ Impacto: `index.html` — bloco `SIGNED_OUT` dedicado dentro de `onAuthStateChan
 O quê: usuário pediu para mostrar a duração de cada aula junto das informações do vídeo. Pedido inicial era cachear em `localStorage`; usuário corrigiu para guardar no banco (Supabase), compartilhado entre dispositivos/visitantes.
 Por quê: scraping da página do YouTube não funciona (testado via WebFetch, duração não vem no conteúdo processado) — única via confiável é a YouTube Data API v3, que exige API key. Usuário criou a chave (restrita por HTTP referrer ao domínio do GitHub Pages) e pediu cache em banco em vez de local, pra não depender de cada navegador buscar de novo.
 Impacto: novo módulo [[CORE-DUR]]. `supabase.sql` — nova tabela `video_duracoes` (RLS: leitura pública, escrita só autenticado). `index.html` — `loadDurations()`, `fetchMissingDurations()`, `parseISODur()`, exibição em `stage()` e `cards()`. `docs/specs/04-MODULES.md` e `docs/specs/05-CONTRACTS.md` atualizados.
+
+### 2026-12-07 — Bug: navegação revertia pro vídeo anterior aleatoriamente
+O quê: usuário relatou que, ao trocar de aula, às vezes o app "voltava" pra aula anterior sozinho.
+Causa: `onAuthStateChange` chamava `syncOnLogin()` (merge com o progresso remoto, incluindo `S.mod`) em **qualquer** evento com sessão ativa — inclusive `TOKEN_REFRESHED`, que o Supabase dispara periodicamente pra renovar o token, sem relação com login/logout. Se esse evento disparasse antes do `upsert` debounced (800ms) ter enviado a navegação mais recente, o merge trazia de volta o `mod`/vídeo que ainda estava salvo no banco, sobrescrevendo a navegação local.
+Correção: `syncOnLogin()` agora só roda em `event==='SIGNED_IN'` ou `'INITIAL_SESSION'`. Outros eventos (`TOKEN_REFRESHED`, `USER_UPDATED` etc.) só atualizam `AUTH.session`, sem repetir o merge.
+Impacto: `index.html` (`onAuthStateChange`). `docs/modules/CORE-SYNC/SPEC.md` risco documentado.
