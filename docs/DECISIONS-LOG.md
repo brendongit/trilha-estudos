@@ -53,3 +53,13 @@ grant select, insert, update on public.progresso to authenticated;
 ```
 Usuário rodou manualmente no SQL Editor do Supabase (não precisou recriar a tabela).
 Impacto: `supabase.sql` (versionado). Nenhuma mudança em `index.html` — o código de CORE-SYNC estava correto, o bug era só de permissão no banco.
+
+### 2026-12-07 — CR: sync em tempo real (Supabase Realtime)
+O quê: usuário testou com PC e celular logados simultaneamente e notou que marcar/desmarcar só refletia no outro dispositivo ao trocar de foco (comportamento documentado como fora de escopo em [[CORE-SYNC]]). Pedido para refletir na hora.
+Decisão: implementar Supabase Realtime (`postgres_changes`) na tabela `progresso`, filtrado por `user_id`.
+Impacto: `index.html` — `subscribeRealtime()`/`unsubscribeRealtime()` novas, chamadas em `syncOnLogin()` e no `onAuthStateChange` (desinscreve no logout). O handler substitui `seen`/`mod`/`cur` local pelo valor recebido (não faz merge por união, diferente do merge de login) e não toca em `openSec`/`openMod`. `supabase.sql` — adicionado `alter publication supabase_realtime add table public.progresso;`. `docs/modules/CORE-SYNC/SPEC.md` atualizado (estados e critérios de aceite).
+
+### 2026-12-07 — CR: zerar a tela ao deslogar
+O quê: usuário notou que a % de progresso continuava aparecendo depois de deslogar (achou que fosse cache do navegador — não é, é `localStorage`, que por design não era apagado no logout). Pedido para zerar a tela ao sair.
+Decisão: no evento `SIGNED_OUT` (não em qualquer sessão nula — isso excluiria indevidamente quem nunca logou), resetar `S` para o estado inicial vazio e limpar o `localStorage`. O dado real permanece intacto no Supabase e volta ao logar de novo.
+Impacto: `index.html` — bloco `SIGNED_OUT` dedicado dentro de `onAuthStateChange`, antes do `if(session)` genérico. `docs/modules/CORE-AUTH/SPEC.md` atualizado (estados e critérios de aceite).

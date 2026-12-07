@@ -15,3 +15,8 @@ create policy "dono atualiza" on public.progresso for update using (auth.uid() =
 -- ("permission denied for table progresso").
 grant usage on schema public to authenticated;
 grant select, insert, update on public.progresso to authenticated;
+
+-- Habilita Realtime (postgres_changes) nesta tabela, pra duas abas/dispositivos
+-- logados na mesma conta refletirem marcação de aula na hora, sem precisar focar a aba.
+-- Se der erro "already member", é porque já está habilitada — pode ignorar.
+alter publication supabase_realtime add table public.progresso;

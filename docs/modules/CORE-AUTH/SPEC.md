@@ -23,7 +23,8 @@ Merge e persistência do progresso em si — isso é [[CORE-SYNC]]. Este módulo
 `index.html` — bloco de script de inicialização do cliente Supabase e a função `authSheet(mode)` com seus handlers (seção isolada do restante do `<script>`).
 
 ## Estados
-- **Deslogado**: botão "Entrar" no header.
+- **Deslogado (nunca logou)**: botão "Entrar" no header; progresso local em `localStorage` funciona normal, nunca é apagado.
+- **Deslogado (acabou de sair, evento `SIGNED_OUT`)**: progresso visualmente zerado (`S` resetado e `localStorage` limpo) — o dado real continua no Supabase, volta ao logar de novo.
 - **Modo login**: e-mail + senha; links para "Criar conta" e "Esqueci minha senha".
 - **Modo signup**: e-mail + senha + confirmar senha; valida client-side que as duas senhas coincidem antes de chamar a API.
   - Se "Confirm email" estiver ativo no Supabase: mensagem pedindo para confirmar o e-mail antes de entrar.
@@ -39,7 +40,8 @@ Merge e persistência do progresso em si — isso é [[CORE-SYNC]]. Este módulo
 - [ ] Cadastro com senhas diferentes é bloqueado no cliente, sem chamar a API.
 - [ ] Cadastro funciona tanto com "Confirm email" ligado (mostra instrução) quanto desligado (loga direto) — não assume nenhum dos dois.
 - [ ] "Esqueci minha senha" envia o e-mail e, ao clicar no link, abre automaticamente a tela de nova senha.
-- [ ] Logout chama `supabase.auth.signOut()` e volta ao estado deslogado, sem apagar `localStorage`.
+- [ ] Logout (evento `SIGNED_OUT`) chama `supabase.auth.signOut()`, volta ao estado deslogado, **zera a tela** (progresso volta a 0%) e limpa o `localStorage` — o dado continua intacto no Supabase, reaparece ao logar de novo via [[CORE-SYNC]].
+- [ ] O reset de tela só acontece no evento `SIGNED_OUT` explícito — nunca ao simplesmente abrir o app deslogado (não pode apagar progresso de quem nunca criou conta).
 - [ ] Nenhum erro de rede quebra o restante do app (falha no login não impede uso offline).
 - [ ] Nenhum CSS novo fora dos tokens existentes (`.linklike` usa só `var(--acc)`).
 

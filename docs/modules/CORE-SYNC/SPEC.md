@@ -25,6 +25,7 @@ Nenhuma UI própria. Se liga ao `save()` já existente no código (hoje só grav
 - **Login em dispositivo com progresso local prévio**: merge não-destrutivo (união de `seen`; `mod`/`cur` do merge mantém o que tiver timestamp mais recente — como não há timestamp por campo hoje, assume-se o remoto como base e aplica por cima o `seen` local que o remoto não tinha).
 - **Sincronizando**: `upsert` debounced em 800ms (não bloqueia a UI, sem spinner). Flush imediato (ignora o debounce) quando a aba fica oculta (`visibilitychange`→`hidden`) ou a página é descartada (`pagehide`), para não perder a gravação ao trocar de app/dispositivo rápido.
 - **Reabrindo/focando o app**: ao voltar a ficar visível (`visibilitychange`→`visible`) com sessão ativa, busca e mescla o progresso remoto de novo — cobre o caso de uma aba já estar aberta em outro dispositivo e precisar refletir uma mudança feita em outro lugar.
+- **Tempo real**: com sessão ativa, assina mudanças na própria linha via Supabase Realtime (`postgres_changes`, filtrado por `user_id`) — outro dispositivo logado na mesma conta reflete marcar/desmarcar aula na hora, sem precisar focar a aba. Substitui `seen`/`mod`/`cur` localmente pelo valor recebido (remoto é a fonte da verdade no momento do evento); não toca em `openSec`/`openMod` (estado de UI da sidebar, não é "progresso" compartilhável).
 - **Erro de rede ao salvar remoto**: falha silenciosa (log no console), `localStorage` já tem a gravação, tenta de novo na próxima mudança.
 
 ## Critérios de aceite
@@ -33,8 +34,11 @@ Nenhuma UI própria. Se liga ao `save()` já existente no código (hoje só grav
 - [x] `upsert` usa `auth.uid()` implícito via RLS — nunca envia `user_id` vindo do cliente sem validação.
 - [x] Falha de rede no `upsert` não gera erro visível ao usuário nem perde o progresso local.
 - [x] Marcar uma aula e trocar de aba/dispositivo imediatamente não perde a gravação (flush síncrono no `pagehide`/`visibilitychange`).
+- [x] Duas abas/dispositivos logados na mesma conta, ambos em foreground, refletem marcar/desmarcar aula um no outro sem precisar trocar de foco (Supabase Realtime).
+- [x] `GRANT` de tabela concedido ao papel `authenticated` (`select, insert, update`) — sem isso o Postgres bloqueia antes da RLS ser avaliada.
+- [x] Tabela `progresso` adicionada à publicação `supabase_realtime`.
 
 ## Riscos / decisões pendentes
 - Estratégia de merge por "remoto como base" é uma simplificação razoável para uso solo (um usuário, poucos dispositivos) — **[SUPOSIÇÃO]**. Se precisar de merge mais fino (last-write-wins por campo), exige guardar timestamp por item e é mudança de escopo (novo CR).
 - Falta policy de `delete` na tabela — não bloqueia esta fase, mas fica registrado para quando houver fluxo de "resetar progresso".
-- Não há sincronização em tempo real (Supabase Realtime) — a atualização entre abas já abertas depende do evento `visibilitychange`, não é instantânea enquanto ambas as abas estão em foreground ao mesmo tempo. Fora de escopo nesta fase; viraria CR se o usuário precisar disso.
+- O handler de Realtime substitui `seen`/`mod`/`cur` direto (não faz merge por união) — correto para refletir uma ação explícita feita em outro dispositivo, mas assume que o evento mais recente é sempre a verdade; não há proteção contra dois dispositivos editando ao mesmo tempo no mesmo instante (cenário raro para 1 usuário).

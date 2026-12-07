@@ -590,11 +590,39 @@ async function syncOnLogin(){
     S.openMod=Object.assign({},r.openMod||{},S.openMod);
   }
   save();render();
+  subscribeRealtime();
+}
+
+let rtChannel=null;
+function subscribeRealtime(){
+  if(rtChannel||!AUTH.session)return;
+  rtChannel=sb.channel('progresso-'+AUTH.session.user.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'progresso',filter:'user_id=eq.'+AUTH.session.user.id},payload=>{
+      const r=payload.new&&payload.new.data;
+      if(!r)return;
+      S.seen=r.seen||{};
+      S.mod=r.mod||S.mod;
+      S.cur=r.cur||{};
+      try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+      render();
+    })
+    .subscribe();
+}
+function unsubscribeRealtime(){
+  if(rtChannel){sb.removeChannel(rtChannel);rtChannel=null}
 }
 
 sb.auth.onAuthStateChange((event,session)=>{
   AUTH.session=session;
   if(event==='PASSWORD_RECOVERY'){authSheet('reset');document.getElementById('sheet').classList.add('on');return}
+  if(event==='SIGNED_OUT'){
+    unsubscribeRealtime();
+    S={seen:{},mod:'agil',cur:{},openSec:{},openMod:{}};
+    try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+    if(document.getElementById('sheet').classList.contains('on'))document.getElementById('sheet').classList.remove('on');
+    render();
+    return;
+  }
   if(session)syncOnLogin();else{ring();if(document.getElementById('sheet').classList.contains('on'))document.getElementById('sheet').classList.remove('on')}
 });
 document.addEventListener('visibilitychange',()=>{
