@@ -644,8 +644,6 @@ function subscribeRealtime(){
       const r=payload.new&&payload.new.data;
       if(!r)return;
       S.seen=r.seen||{};
-      S.mod=r.mod||S.mod;
-      S.cur=r.cur||{};
       try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
       render();
     })

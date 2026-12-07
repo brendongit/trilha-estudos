@@ -80,3 +80,9 @@ O quê: usuário relatou que dar play ou alternar vídeos "ficava bugado" só qu
 Causa: `render()` chama `stage(m)`, que reconstruía o `#stage` inteiro (`innerHTML`) toda vez — inclusive quando o `render()` era disparado por eventos de fundo só existentes quando logado (eco do Realtime, `loadDurations()`/`fetchMissingDurations()` completando, merge de login). Isso destruía o `<iframe>` que estava tocando e voltava pra miniatura, mesmo sem o usuário ter feito nada.
 Correção: `stage(m)` agora só reconstrói o player (thumbnail/iframe) quando o vídeo de destino muda (`key = módulo+índice` diferente do que está tocando); se for o mesmo vídeo já em reprodução, só atualiza o painel de informações ao lado (`.info`), preservando o iframe. Navegação explícita (Próxima/Anterior/clicar outra aula) continua resetando pro thumbnail normalmente.
 Impacto: `index.html` (`stage()`, nova variável `playingKey`). Nenhuma mudança em `supabase.sql` ou nos outros módulos.
+
+### 2026-12-07 — Bug: vídeo "voltava" pro atual ao trocar rápido
+O quê: mesmo depois do fix do player, trocar de vídeo rápido ainda fazia a navegação "puxar de volta" pro vídeo anterior.
+Causa: o handler do Realtime também sobrescrevia `S.mod`/`S.cur` com o eco do próprio `upsert`. Como existe latência entre o clique, o `upsert` debounced (800ms) e o eco chegar de volta pelo Realtime, clicar rápido o suficiente fazia um eco atrasado (de um clique anterior) chegar depois de uma navegação mais recente e reverter `S.cur` pro valor antigo.
+Correção: o handler do Realtime agora só aplica `S.seen` (marcar/desmarcar assistida) — não toca mais em `S.mod`/`S.cur`. Posição de navegação entre dispositivos continua sincronizando no login/reload (merge do `syncOnLogin`), só não é mais "ao vivo" — o que é aceitável, já que não faz sentido um dispositivo pular de vídeo sozinho por causa do outro.
+Impacto: `index.html` (`subscribeRealtime`). `docs/modules/CORE-SYNC/SPEC.md` atualizado.
