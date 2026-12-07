@@ -177,6 +177,8 @@ button.cover{width:100%;border:0;padding:0;background:#000;cursor:pointer}
 .row .bar i{display:block;height:100%;border-radius:6px}
 .panel h3{font-size:15px;font-weight:700;margin:20px 0 10px;color:var(--mut)}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.ainput{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--ink);padding:0 14px;font-size:16px}
 </style>
 
 <div class="scrim" id="scrim"></div>
@@ -195,8 +197,11 @@ button.cover{width:100%;border:0;padding:0;background:#000;cursor:pointer}
   </main>
 </div>
 
-<script>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 {
+const sb=createClient('https://fxwizxtblsrmjgivqdqy.supabase.co','sb_publishable_296hL8jeuvJ0tHFXt6BXDA_PX8cdCry');
+let AUTH={session:null};
 const P={max:{n:'Prioridade máxima',c:'var(--max)'},alta:{n:'Prioridade alta',c:'var(--alta)'},mod:{n:'Prioridade moderada',c:'var(--mod)'}};
 // [id, título, assuntos que cobre, flags: e=inglês, l=playlist]
 const M=[
@@ -341,10 +346,21 @@ const SEC=[
  {n:'DevOps, Cloud e Infraestrutura',g:'Conhecimentos específicos'},
  {n:'Língua Portuguesa, Inglês e Raciocínio',g:'Conhecimentos básicos'}];
 const K='trilha-ti-v1';
+let sheetKind=null;
 let S={seen:{},mod:'agil',cur:{},openSec:{},openMod:{}};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.openSec=S.openSec||{};S.openMod=S.openMod||{};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let syncTimer=null;
+const save=()=>{
+  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  if(AUTH.session){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(()=>{
+      sb.from('progresso').upsert({user_id:AUTH.session.user.id,data:S,updated_at:new Date().toISOString()})
+        .then(({error})=>{if(error)console.warn('sync do progresso falhou:',error.message)});
+    },800);
+  }
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=v=>v[3]&&v[3].includes('l')?'https://www.youtube.com/playlist?list='+v[0]:'https://www.youtube.com/watch?v='+v[0];
 const modOf=id=>M.find(m=>m.id===id)||M[0];
@@ -390,13 +406,39 @@ function totals(list){let n=0,seen=0;for(const v of list){n++;if(S.seen[v[0]])se
 
 function ring(){
   const T=totals(M.flatMap(m=>m.v)),p=T.seen/T.n,C=2*Math.PI*16;
-  document.getElementById('ring').innerHTML=`<span>${T.seen} de ${T.n} aulas</span><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#2c3138" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#7cc0b2" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 20 20)"/><text x="20" y="24" text-anchor="middle" font-size="11" font-family="Inter" fill="#ddd8cd">${Math.round(p*100)}%</text></svg>`;
+  const login=AUTH.session?'':'<span style="font-size:11px">· entrar</span>';
+  document.getElementById('ring').innerHTML=`<span>${T.seen} de ${T.n} aulas</span>${login}<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#2c3138" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#7cc0b2" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 20 20)"/><text x="20" y="24" text-anchor="middle" font-size="11" font-family="Inter" fill="#ddd8cd">${Math.round(p*100)}%</text></svg>`;
+}
+
+function authSheet(){
+  sheetKind='auth';
+  const h=`<h2>Entrar</h2>
+   <p class="kill">Receba um link de acesso por e-mail, sem senha. O progresso sincroniza entre seus aparelhos depois de entrar.</p>
+   <form id="authForm" style="margin-top:14px">
+     <input class="ainput" id="authEmail" type="email" required placeholder="seu@email.com" autocomplete="email">
+     <button class="btn pri" type="submit" style="width:100%;margin-top:10px">Enviar link de acesso</button>
+   </form>
+   <p class="note" id="authMsg" role="status"></p>
+   <div class="act" style="margin-top:18px"><button class="btn" id="pclose" style="flex:1">Fechar</button></div>`;
+  document.getElementById('panel').innerHTML=h;
+  document.getElementById('pclose').onclick=()=>document.getElementById('sheet').classList.remove('on');
+  document.getElementById('authForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=document.getElementById('authEmail').value.trim();
+    const msg=document.getElementById('authMsg'),btn=e.target.querySelector('button');
+    btn.disabled=true;msg.textContent='Enviando...';
+    const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+    if(error){msg.textContent='Erro: '+error.message;btn.disabled=false}
+    else{msg.textContent=`Link enviado para ${email}. Abra seu e-mail e toque no link para entrar.`;document.getElementById('authEmail').disabled=true}
+  });
 }
 
 function panel(){
+  sheetKind='progress';
   const T=totals(M.flatMap(m=>m.v));
   const row=(label,list,color)=>{const t=totals(list),pct=t.n?t.seen/t.n*100:0;return `<div class="row"><div class="h"><span>${esc(label)}</span><span>${t.seen}/${t.n} · ${Math.round(pct)}%</span></div><div class="bar"><i style="width:${pct}%;background:${color}"></i></div></div>`};
-  let h=`<h2>Seu progresso</h2><div class="kpis">
+  let h=AUTH.session?`<div class="acct"><span class="kill">${esc(AUTH.session.user.email)}</span><button class="btn" id="signOut">Sair</button></div>`:'';
+  h+=`<h2>Seu progresso</h2><div class="kpis">
    <div class="kpi"><div class="v">${Math.round(T.seen/T.n*100)}%</div><div class="l">concluído</div></div>
    <div class="kpi"><div class="v">${T.seen}<small style="font-size:.6em;color:var(--mut)"> / ${T.n}</small></div><div class="l">aulas assistidas</div></div>
    <div class="kpi"><div class="v">${T.n-T.seen}</div><div class="l">aulas faltando</div></div></div>
@@ -407,6 +449,7 @@ function panel(){
   h+=`<div class="act" style="margin-top:18px"><button class="btn pri" id="pclose" style="flex:1">Fechar</button></div>`;
   document.getElementById('panel').innerHTML=h;
   document.getElementById('pclose').onclick=()=>document.getElementById('sheet').classList.remove('on');
+  if(AUTH.session)document.getElementById('signOut').onclick=()=>sb.auth.signOut();
 }
 
 function stage(m){
@@ -459,7 +502,7 @@ function render(){
     document.getElementById('lt').textContent='Aulas do módulo';
   }
   cards(list,q);
-  if(document.getElementById('sheet').classList.contains('on'))panel();
+  if(document.getElementById('sheet').classList.contains('on')&&sheetKind==='progress')panel();
 }
 
 const sideEl=document.getElementById('side'),scrim=document.getElementById('scrim'),menuBtn=document.getElementById('menu');
@@ -468,7 +511,7 @@ function closeMenu(){sideEl.classList.remove('open');scrim.classList.remove('on'
 menuBtn.addEventListener('click',openMenu);
 scrim.addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();document.getElementById('sheet').classList.remove('on')}});
-document.getElementById('ring').addEventListener('click',()=>{panel();document.getElementById('sheet').classList.add('on')});
+document.getElementById('ring').addEventListener('click',()=>{AUTH.session?panel():authSheet();document.getElementById('sheet').classList.add('on')});
 document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.currentTarget.classList.remove('on')});
 sideEl.addEventListener('click',e=>{
   const ck=e.target.closest('.ck');
@@ -481,6 +524,24 @@ document.getElementById('q').addEventListener('input',render);
 document.getElementById('hide').addEventListener('change',render);
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+async function syncOnLogin(){
+  const{data,error}=await sb.from('progresso').select('data').eq('user_id',AUTH.session.user.id).maybeSingle();
+  if(!error&&data&&data.data){
+    const r=data.data;
+    S.seen=Object.assign({},r.seen||{},S.seen);
+    S.mod=r.mod||S.mod;
+    S.cur=Object.assign({},r.cur||{},S.cur);
+    S.openSec=Object.assign({},r.openSec||{},S.openSec);
+    S.openMod=Object.assign({},r.openMod||{},S.openMod);
+  }
+  save();render();
+}
+
+sb.auth.onAuthStateChange((event,session)=>{
+  AUTH.session=session;
+  if(session)syncOnLogin();else{ring();if(document.getElementById('sheet').classList.contains('on'))document.getElementById('sheet').classList.remove('on')}
+});
 }
 </script>
 </body>
