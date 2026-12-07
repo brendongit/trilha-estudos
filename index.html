@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trilha Concurso TI</title>
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trilha TI">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma, focada, de plataforma de curso noturna
+   IDEA: uma trilha de estudo como a de Rocketseat/Alura: módulos à esquerda, aula em destaque, lista de aulas
+   PICTURE: o "palco" da aula atual com capa desenhada, que abre o vídeo no YouTube
+   COLOUR+TYPE: grafite quente, texto creme suave, acento verde-água calmo; Manrope + Inter
+   LAYOUT: barra lateral de módulos + palco + grade de aulas; no celular, módulos viram faixa rolável */
+:root{color-scheme:dark;--bg:#14161a;--s1:#1b1e23;--s2:#22262c;--line:#2c3138;--ink:#ddd8cd;--mut:#9a978f;--acc:#7cc0b2;--max:#d08c6a;--alta:#8fa7d6;--mod:#c2b07a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px max(3vw,16px);background:rgba(20,22,26,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font:800 18px Manrope,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.brand b{color:var(--acc)}
+.search{flex:1;max-width:420px;margin-left:auto}
+.search input{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--ink);padding:0 14px;font-size:16px}
+.ring{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:14px;color:var(--mut);background:none;border:1px solid transparent;border-radius:12px;padding:2px 6px 2px 10px;min-height:44px}
+.ring:hover{border-color:var(--line);background:var(--s1)}
+.ring svg{width:40px;height:40px}
+.menu{display:none;width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--s1);place-items:center}
+@media(max-width:1099px){.menu{display:grid}}
+@media(max-width:600px){.ring span{display:none}.brand{font-size:16px}.top{gap:10px}}
+</style>
+<header class="top">
+  <button class="menu" id="menu" aria-label="Abrir temas" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#ddd8cd" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div class="brand">Trilha <b>TI</b> · Concurso</div>
+  <div class="search"><input id="q" type="search" placeholder="Buscar aula ou assunto (ex.: deadlock, crase)" aria-label="Buscar aulas"></div>
+  <button class="ring" id="ring" aria-label="Ver detalhes do progresso"></button>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:320px minmax(0,1fr);max-width:1400px;margin:0 auto}
+.side{position:sticky;top:69px;height:calc(100vh - 69px);overflow-y:auto;padding:16px 12px 40px;border-right:1px solid var(--line);background:var(--bg)}
+.dh{display:none}
+.grp{font-size:13px;color:var(--mut);margin:20px 10px 8px}
+.grp:first-of-type{margin-top:4px}
+.acc{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--s1);overflow:hidden}
+.acc summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:52px;cursor:pointer;font:700 15px/1.25 Manrope,sans-serif}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .sp{margin-left:auto;font:500 12px Inter,sans-serif;color:var(--mut);white-space:nowrap}
+.acc summary svg{flex:none;transition:transform .25s}
+.acc[open] summary svg{transform:rotate(90deg)}
+.acc .in{padding:0 6px 8px}
+.mod{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;margin-bottom:2px}
+.mod:hover{background:var(--s1)}
+.mod.on{background:var(--s2)}
+.mod .n{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.mod .bar{height:4px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.mod .bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .4s}
+.mod .c{font-size:13px;color:var(--mut);margin-top:4px}
+.sub{border-radius:10px;margin-bottom:2px}
+.sub>summary{list-style:none;cursor:pointer;padding:10px 12px;border-radius:10px;display:block}
+.sub>summary::-webkit-details-marker{display:none}
+.sub>summary:hover{background:var(--s2)}
+.sub.on>summary{background:var(--s2)}
+.sub .n{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.sub .n svg{margin-left:auto;transition:transform .25s}
+.sub[open] .n svg{transform:rotate(90deg)}
+.sub .bar{display:block;height:4px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.sub .bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.sub .c{display:block;font-size:13px;color:var(--mut);margin-top:4px}
+.les{list-style:none;margin:4px 0 8px;padding:0 0 0 10px;border-left:1px solid var(--line);margin-left:16px}
+.les li{display:flex;align-items:flex-start;gap:8px;padding:2px 0}
+.ck{flex:none;width:26px;height:26px;margin-top:6px;border-radius:50%;border:1.5px solid #4a5058;background:none;display:grid;place-items:center;padding:0}
+.les li.sn .ck{background:var(--acc);border-color:var(--acc)}
+.lo{flex:1;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px;font-size:14px;line-height:1.35;color:var(--ink);min-height:38px}
+.lo:hover{background:var(--s2)}
+.ln{color:var(--mut)}
+.les li.sn .lo{color:var(--mut)}
+.les li.cu .lo{background:rgba(124,192,178,.12);color:var(--ink)}
+.legend{margin:24px 10px 0;font-size:13px;color:var(--mut);line-height:1.8}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:10px}
+.scrim{display:none}
+@media(max-width:1099px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;z-index:20;top:0;left:0;bottom:0;height:100%;width:min(340px,88vw);transform:translateX(-102%);transition:transform .28s ease;border-right:1px solid var(--line);box-shadow:20px 0 40px rgba(0,0,0,.35);padding-top:0}
+ .side.open{transform:none}
+ .dh{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:14px 4px 10px;margin-bottom:4px;z-index:1}
+ .dh b{font:800 17px Manrope,sans-serif}
+ .x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center}
+ .scrim{position:fixed;inset:0;z-index:15;background:rgba(8,9,11,.55)}
+ .scrim.on{display:block}
+}
+</style>
+
+<style>
+.main{padding:28px max(3vw,16px) 60px}
+.mhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin-bottom:22px}
+.mhead h1{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.mdesc{color:var(--mut);max-width:70ch;margin:8px 0 0}
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:34px}
+.cover{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;text-decoration:none}
+.cover .pl{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:rgba(20,22,26,.72);display:grid;place-items:center;transition:transform .25s}
+.cover:hover .pl{transform:scale(1.08)}
+.cv{position:absolute;inset:0;padding:clamp(14px,3vw,26px);display:flex;flex-direction:column;justify-content:space-between}
+.cv .k{font:700 13px Inter,sans-serif;opacity:.85}
+.cv .t{font:800 clamp(20px,2.6vw,32px)/1.1 Manrope,sans-serif;max-width:85%;text-wrap:balance}
+.yt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cv.ph{background:linear-gradient(180deg,rgba(10,11,13,.55),transparent 45%)!important;justify-content:flex-start}
+.cover iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+button.cover{width:100%;border:0;padding:0;background:#000;cursor:pointer}
+.badges{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.bd{font:600 12px Inter,sans-serif;padding:3px 8px;border-radius:6px;background:rgba(20,22,26,.7);color:#eee}
+.info{display:flex;flex-direction:column;gap:14px;padding:4px 4px 4px 0}
+.info h2{font-size:clamp(20px,2.2vw,26px);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:3px 9px;border-radius:6px;background:var(--s2);color:var(--ink)}
+.kill{font-size:13px;color:var(--mut)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--s2);text-decoration:none;font-weight:600;font-size:15px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#10201d}
+.btn.done{border-color:var(--acc);color:var(--acc)}
+.nav{display:flex;gap:10px}
+.nav .btn{flex:1}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.lhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.lhead h3{font-size:20px;font-weight:700}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);min-height:44px}
+.tog input{width:18px;height:18px;accent-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;transition:border-color .2s}
+.card:hover{border-color:#3d434b}
+.card.cur{border-color:var(--acc)}
+.card .th{position:relative;aspect-ratio:16/9}
+.card .th .cv{padding:12px}
+.card .th .cv .t{font-size:17px}
+.card .th .cv .k{font-size:12px}
+.card .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.card .tt{font-weight:600;font-size:15px;line-height:1.35}
+.card .mt{font-size:13px;color:var(--mut)}
+.ok{position:absolute;bottom:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+.card.seen .th{opacity:.55}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.foot{margin-top:46px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mut);max-width:80ch}
+.foot p{margin:0 0 8px}
+.sheet{position:fixed;z-index:30;inset:0;display:none;place-items:center;padding:16px;background:rgba(8,9,11,.6)}
+.sheet.on{display:grid}
+.panel{width:min(560px,100%);max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:22px}
+.panel h2{font-size:24px;font-weight:800;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.kpi{background:var(--s2);border-radius:12px;padding:12px}
+.kpi .v{font:800 clamp(20px,5vw,26px) Manrope,sans-serif;white-space:nowrap}
+.kpi .l{font-size:13px;color:var(--mut)}
+.row{margin-bottom:12px}
+.row .h{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
+.row .h span:last-child{color:var(--mut);white-space:nowrap}
+.row .bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.row .bar i{display:block;height:100%;border-radius:6px}
+.panel h3{font-size:15px;font-weight:700;margin:20px 0 10px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+</style>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalhes do progresso"><div class="panel" id="panel"></div></div>
+<div class="wrap">
+  <nav class="side" id="side" aria-label="Temas"></nav>
+  <main class="main">
+    <div class="mhead"><div><h1 id="mt"></h1><p class="mdesc" id="md"></p></div><div id="mc"></div></div>
+    <section class="stage" id="stage" aria-label="Aula em destaque"></section>
+    <div class="lhead"><h3 id="lt">Aulas do módulo</h3><label class="tog"><input type="checkbox" id="hide"> Ocultar assistidas</label></div>
+    <div class="grid" id="grid"></div>
+    <footer class="foot">
+      <p>Toque na capa para assistir aqui mesmo. Se algum vídeo não tocar embutido (o dono pode bloquear), use "Abrir no YouTube", que no celular vai direto para o app.</p>
+      <p>O progresso fica salvo neste navegador, neste aparelho. Os títulos das aulas são resumos meus do que cada vídeo cobre; as etiquetas mostram quais itens do edital ele "mata" de uma vez.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+{
+const P={max:{n:'Prioridade máxima',c:'var(--max)'},alta:{n:'Prioridade alta',c:'var(--alta)'},mod:{n:'Prioridade moderada',c:'var(--mod)'}};
+// [id, título, assuntos que cobre, flags: e=inglês, l=playlist]
+const M=[
+{s:1,id:'agil',n:'Métodos Ágeis e Gestão',p:'max',h:168,d:'Scrum, Kanban, XP e SAFe, com cerimônias, papéis, artefatos e métricas. Comece pelo Scrum: é o que mais cai.',v:[
+['zDt6FZvKDpQ','Scrum para concursos de TI: papéis, eventos e artefatos',['Scrum','cerimônias','papéis','artefatos']],
+['IMbVu2xfeVw','Leitura comentada do Guia Scrum 2020',['Scrum','artefatos','compromissos']],
+['UggpE6Y_ig0','Scrum, XP, Kanban e Lean em uma aula com foco em banca',['Scrum','XP','Kanban','Lean']],
+['gxgGjkJDUSY','XP: valores, princípios e práticas',['XP','pair programming','TDD']],
+['5O0c382ssOE','Como funciona o Kanban: sistema puxado e limite de WIP',['Kanban','WIP']],
+['q0eAZHOzFqw','Lead time e cycle time: métricas ágeis',['métricas ágeis','Kanban']],
+['anvgnMSIJS8','SAFe: o que é e como escala o ágil em grandes empresas',['SAFe']],
+['9ZUHXd6Iexo','Introdução à Big Picture do SAFe',['SAFe','ART','PI']]]},
+{s:1,id:'req',n:'Engenharia de Requisitos e UX',p:'max',h:200,d:'Levantamento, especificação, validação e gestão de requisitos, mais usabilidade. Para personas, complemente com leitura rápida: não achei vídeo à altura.',v:[
+['EN4TJ_wUKPA','Processos da engenharia de requisitos: viabilidade, elicitação, especificação e validação',['processo de requisitos','especificação','validação']],
+['989tgCSGe6Q','Técnicas de levantamento: entrevista, questionário, etnografia, brainstorming',['levantamento','técnicas de elicitação']],
+['FjXVjs_-KDI','Verificação e validação de requisitos',['validação','verificação']],
+['WOaIMlxlr0M','Questão comentada AOCP 2024 sobre elicitação (TRF-2)',['questões','levantamento']],
+['1gBV5PmiQz4','As 10 heurísticas de usabilidade de Nielsen, com exemplos',['usabilidade','UX']]]},
+{s:1,id:'arq',n:'Arquitetura de Software e Integração',p:'max',h:12,d:'Microsserviços, eventos, mensageria, streaming, REST/SOAP, HTTP e padrões de Fowler (PoEAA). Kafka une mensageria e streaming num só vídeo.',v:[
+['iqueHLv3sds','O que é um microsserviço? Conceitos principais',['microsserviços']],
+['3MmYWUIBHZM','Microsserviços do zero: monolito vs microsserviços e DDD',['microsserviços','monolito','DDD']],
+['axJ_aHjyxQ8','Programação orientada a eventos e mensageria na prática',['eventos','filas','tópicos','pub/sub']],
+['cfkiYYdNnmk','O que é Apache Kafka: mensageria e stream de dados',['mensageria','streaming','pub/sub']],
+['RojKJnF_WWQ','Guia de arquitetura orientada a eventos: CQRS, event sourcing, RabbitMQ e Kafka',['eventos','CQRS','event sourcing'],'e'],
+['gaDvZWiqAmk','API REST, RESTful e Web Services (teoria)',['REST','RESTful','web services']],
+['tUSiiPbeQeI','SOAP x REST: diferenças e quando usar cada um',['SOAP','REST','XML','JSON']],
+['ZGwAHaFfJ2c','Protocolo HTTP e HTTPS para concurso',['HTTP','HTTPS','padrões web']],
+['75EGANiqADw','PoEAA: padrão Domain Model',['PoEAA','domain logic'],'e'],
+['7noMLStHcTE','PoEAA: padrão Data Mapper',['PoEAA','persistência'],'e']]},
+{s:1,id:'qual',n:'Qualidade, Testes e Refatoração',p:'max',h:160,d:'Tipos de teste, TDD e BDD, code smells, refatoração e Análise de Pontos de Função.',v:[
+['5HBS5M97wXo','Testes unitários, de integração e E2E: a diferença',['unitário','integração','E2E']],
+['xEY7T_IgE9I','TDD na prática com um exemplo simples',['TDD','testes unitários']],
+['_Pdmkw5wEws','TDD é diferente de BDD? Entenda',['TDD','BDD']],
+['N5yjFE17pFY','Reengenharia, bad smells e refatoração',['code smells','refatoração']],
+['3ouXTIgIyxw','Entendendo refatoração com exemplos de code smells',['refatoração','code smells']],
+['5ksTvRLupN4','Análise de Pontos de Função: definição e exemplo',['APF','métricas']],
+['-Gi7zU_-4ZY','Pontos de Função com resolução de questões',['APF','estimativas','questões']]]},
+{s:2,id:'ed',n:'Estrutura de Dados e Algoritmos',p:'max',h:250,d:'Big O, listas, pilhas, filas, árvores (binária, AVL, B, B+), heaps, grafos e caminho mínimo.',v:[
+['zXBaLEGv0iM','Complexidade de algoritmos em 3 passos com Big O',['complexidade','Big O']],
+['aHjKkYiWkhU','Estruturas de dados: lista, fila e pilha',['listas','pilhas','filas']],
+['FI2L2yzeUv0','Introdução a estruturas: lista, fila, pilha e árvore (CIn-UFPE)',['listas','árvore binária']],
+['CANkMa-fdWU','Árvore AVL: tipos de rotação e quando aplicar',['AVL','rotações']],
+['5mC6TmviBPE','Árvores B: indexação em memória secundária',['árvore B']],
+['x-NNKmdHm94','Árvores B+: a base dos índices de banco',['árvore B+','índices']],
+['2ruoK7YCwC4','Fila de prioridade e heap',['heap','fila de prioridade','heapsort']],
+['Qdj6p8t_3vs','Algoritmo de Dijkstra passo a passo',['grafos','caminho mínimo']]]},
+{s:2,id:'prog',n:'Programação e Paradigmas',p:'max',h:30,d:'Orientação a objetos, GoF, funcional, concorrência (threads, sincronização, deadlock), GC e exceções.',v:[
+['1fXfDKtSip4','Os 4 pilares da orientação a objetos',['POO','abstração','herança','polimorfismo']],
+['RViQ4rBeres','Introdução aos padrões de projeto GoF',['GoF','design patterns']],
+['PLbIBj8vQhvm0VY5YrMrafWaQY2EnJ3j8H','Série completa de padrões GoF (TypeScript)',['GoF','criacionais','estruturais','comportamentais'],'l'],
+['sqKnYS-ZXsQ','O que é programação funcional? (Alura)',['funcional','funções puras']],
+['XgjrHNsK3L0','Sincronização de threads e seção crítica (Java)',['threads','sincronização','concorrência']],
+['fzlVK8FoPXU','Deadlock explicado com código Java',['deadlock','concorrência']],
+['i_rs_m5oGZ8','Garbage collector: o gari da memória Java',['garbage collector','heap']],
+['U2_qUtQvtGk','Checked e unchecked exceptions em Java',['exceções','try/catch']]]},
+{s:2,id:'web',n:'Web, Backend e Frontend',p:'max',h:330,d:'HTML5, CSS3, JavaScript/TypeScript, plataformas corporativas (JVM) e ORM. Como você já programa, foque no que a banca pergunta de conceito.',v:[
+['PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n','Curso de HTML5 e CSS3, módulo 1 (Curso em Vídeo)',['HTML5','CSS3','W3C'],'l'],
+['BXqUH86F-kA','Curso de JavaScript moderno: apresentação e trilha (Curso em Vídeo)',['JavaScript','ECMAScript']],
+['kg2-SMolAV0','TypeScript: o que é e quais os benefícios',['TypeScript','tipagem estática']],
+['wtwpKsnwmNY','Como a JVM compila e executa uma classe Java',['Java','JVM','bytecode']],
+['GXfx6sf3Bdg','Mapeamento objeto-relacional com JPA e Hibernate',['ORM','JPA','Hibernate']]]},
+{s:3,id:'bd',n:'Modelagem e SGBDs',p:'max',h:20,d:'DER, modelos conceitual/lógico/físico, normalização, SQL avançado, ACID, concorrência, índices e tuning.',v:[
+['yj_9oHUHOJI','Modelos conceitual, lógico e físico (DER e MER)',['modelagem','DER']],
+['jJx9xj3cwiw','Modelagem conceitual: abordagem entidade-relacionamento',['DER','cardinalidade']],
+['jsx3NlYq8Fo','Normalização para concursos de TI: 1FN, 2FN, dependência funcional',['normalização','dependência funcional']],
+['TOFZQ5wm1UI','Normalização: 1FN, 2FN e 3FN com exemplos',['normalização']],
+['Wu4ZNBlY5HY','SQL avançado: JOIN, CTE e window functions',['SQL avançado'],'e'],
+['iFmL8Ys46Z0','Transações e ACID: COMMIT, ROLLBACK e SAVEPOINT',['transações','ACID']],
+['OlyA14vslNw','Transação e controle de concorrência',['concorrência','locks']],
+['ix6O6cU7UrI','Índices: o segredo da velocidade (e o custo na escrita)',['índices']],
+['SrPLFj8ABeA','Tuning de banco de dados: conceitos',['tuning','desempenho']]]},
+{s:3,id:'bi',n:'NoSQL, Busca e BI',p:'max',h:290,d:'Bancos NoSQL, motores de busca de dados não estruturados, Data Warehouse, ETL e OLAP.',v:[
+['1kVGYXneexI','Tipos de bancos: relacionais e NoSQL (documento, chave-valor, grafo)',['NoSQL','tipos de banco']],
+['TkGmX3ExVQg','Os 4 tipos de NoSQL: MongoDB, Redis, Cassandra, Neo4j',['NoSQL'],'e'],
+['tMHMi0vGJtI','Introdução ao Elasticsearch e ELK',['motor de busca','dados não estruturados']],
+['O2ydDy0ghng','Data Warehouse com questões: ETL, Data Mart, Data Lake',['DW','ETL','data lake','questões']],
+['4EXeHCxbu7g','BI e Data Warehouse para concursos',['BI','DW']],
+['tPFGus9sTQA','OLTP x OLAP e cubo de dados',['OLAP','análise de dados']]]},
+{s:4,id:'devops',n:'DevOps',p:'max',h:185,d:'Git, CI/CD, containers (Docker e Kubernetes) e Infrastructure as Code.',v:[
+['CVO6GOF5F24','Docker, Kubernetes e IaC em 2 minutos (revisão rápida)',['Docker','Kubernetes','IaC']],
+['gcOhd8rvBOc','Git branch e git merge',['Git','gerência de configuração']],
+['lJ8cEoIZFls','Integração e entrega contínua (CI/CD)',['CI','CD']],
+['GHjK9ABZeR8','Qual a diferença entre CI e CD?',['CI','CD','deploy contínuo']],
+['Xb9e4XY1ix8','O que são containers, Docker e Kubernetes',['containers','Docker','Kubernetes']],
+['QOjefn3REUA','Kubernetes e containers: o mínimo que todo dev precisa saber (Full Cycle)',['Kubernetes','orquestração']],
+['yGV-raBY0ZI','O que é o Terraform e como funciona',['IaC','Terraform']]]},
+{s:4,id:'cloud',n:'Computação em Nuvem',p:'max',h:215,d:'IaaS, PaaS e SaaS, alta disponibilidade, escalabilidade e elasticidade.',v:[
+['5czsMlRc7Wk','IaaS, PaaS e SaaS explicados (Rodrigo Schaeffer)',['IaaS','PaaS','SaaS']],
+['z6mCskr1Nts','Modalidades de serviço em nuvem (Léo Matos)',['IaaS','PaaS','SaaS']],
+['pLab9-XGwm4','Escalabilidade, elasticidade e alta disponibilidade',['alta disponibilidade','elasticidade']],
+['dLHPDrRZb4Q','Escalabilidade vertical ou horizontal?',['escalabilidade']]]},
+{s:4,id:'so',n:'Sistemas Operacionais e Redes',p:'mod',h:45,d:'Processos, threads, escalonamento, virtualização e TCP/IP.',v:[
+['Km77pBdt-9Y','Gerenciamento de processos, escalonamento e threads',['processos','escalonamento','threads']],
+['uaav67sKQa0','Threads: uso, modelo e implementação',['threads']],
+['ajKu_pSLgyM','Virtualização: hipervisores tipo 1 e tipo 2',['virtualização','hipervisor'],'e'],
+['AurAkc6PATk','Modelo TCP/IP: história e camadas',['TCP/IP','camadas']],
+['c5vfwNBbl4g','Modelo OSI x TCP/IP: comparação detalhada',['OSI','TCP/IP']]]},
+{s:4,id:'seg',n:'Segurança da Informação',p:'mod',h:0,d:'Criptografia, autenticação, OWASP Top 10, DevSecOps, ISO 27001/27002 e LGPD.',v:[
+['GHQe5YUpsrI','Introdução à criptografia (abre uma série com hash e assinatura)',['criptografia']],
+['DiuU3Hh1u9A','Chave simétrica e assimétrica para concursos',['simétrica','assimétrica']],
+['2T9A11KgEfc','Criptografia assimétrica, hash e assinatura digital',['hash','assinatura digital']],
+['XAMsFZmJWng','Entenda de vez OAuth 2.0 e OpenID Connect',['autenticação','OAuth']],
+['M-stDbI0wGI','OWASP Top 10: as maiores vulnerabilidades',['OWASP Top 10']],
+['xSDMEt6csRo','O que é DevSecOps?',['DevSecOps']],
+['qTW-CayLSSM','ISO/IEC 27001:2022 e 27002:2022 para concurso',['ISO 27001','ISO 27002']],
+['xCZmQQydPiU','LGPD (Lei 13.709/2018): aula completa e resumida',['LGPD']]]},
+{s:4,id:'gov',n:'Governança e Gestão de TI',p:'mod',h:265,d:'ITIL 4 e COBIT 2019. Gestão de contratos e auditoria de TI: estude pela legislação e questões da banca.',v:[
+['72cfBfdoGKM','ITIL 4 completo, parte 1: conceitos básicos',['ITIL 4','serviço','valor']],
+['gxnkFrdDXms','ITIL 4: princípios, SVS, cadeia de valor e dimensões',['ITIL 4','SVS','cadeia de valor']],
+['sAYrajGEM6A','COBIT 2019, parte 1: governança e histórico',['COBIT 2019','governança']],
+['ixrMfyWBzgk','COBIT 2019, parte 2: princípios',['COBIT 2019','princípios']],
+['Mp1osHFluDo','COBIT 2019, parte 4: domínios EDM e APO',['COBIT 2019','EDM','APO']]]},
+{s:5,id:'pt',n:'Língua Portuguesa',p:'alta',h:140,d:'Na Cesgranrio, interpretação e reescrita pesam mais. Depois, gramática: crase, regência e pontuação.',v:[
+['gpX1iFArbqU','Interpretação e compreensão textual Cesgranrio: teoria e questões',['interpretação','Cesgranrio']],
+['04ZoHE6-3Qs','O perfil das questões de compreensão da Cesgranrio',['interpretação','Cesgranrio']],
+['f1vCAm294i8','Coesão e coerência: anáfora, catáfora e mais',['coesão','coerência']],
+['Lfp6T1Z-k8g','Reescrita de frases: substituição, deslocamento, paralelismo',['reescrita']],
+['ltrzPijgKi4','Morfologia: as 10 classes de palavras',['morfologia']],
+['r3vFQg6_-Dw','Análise sintática com questões Cesgranrio',['sintaxe','Cesgranrio']],
+['Ul6rogRczCs','Regência verbal e nominal: teoria e questões',['regência']],
+['5uMooAjtVis','Crase: as 6 regras mais cobradas',['crase']],
+['G8Stjzy-87k','Pontuação: aulão completo para concurso',['pontuação','vírgula']]]},
+{s:5,id:'en',n:'Língua Inglesa',p:'alta',h:310,d:'Leitura de texto técnico e o padrão da Cesgranrio na Petrobras. Resolver prova antiga é o melhor treino.',v:[
+['GfKYgFpCPEE','Como ler texto técnico em inglês: skimming e scanning',['leitura técnica','skimming','scanning']],
+['C-Mc6SlvrfM','Técnicas de leitura para interpretar textos em inglês',['interpretação']],
+['tjSRAUbCpb4','Aulão de exercícios Cesgranrio (Petrobras e Transpetro)',['questões','Cesgranrio']],
+['4YxL-tdVI60','Correção da prova de inglês da Petrobras 2023',['prova anterior','Cesgranrio']],
+['PLIhpRboskx6TQ2mGF9rlrbrurEbgOyd-s','Inglês para Petrobras e Transpetro, na ordem de estudo',['vocabulário','gramática','questões'],'l']]},
+{s:5,id:'rl',n:'Raciocínio Lógico e Estatística',p:'alta',h:75,d:'Só se o seu edital trouxer. Lógica proposicional, combinatória, probabilidade e estatística descritiva.',v:[
+['zXNI9Jtjuog','Proposições, conectivos, tabela-verdade, tautologia e contradição',['lógica proposicional','tabela-verdade']],
+['EOfXRgSMdNE','Tabela-verdade de todos os conectivos com questões',['conectivos','equivalências']],
+['vKJT9Ot7-lw','Arranjo, combinação e permutação em 19 problemas',['análise combinatória']],
+['qg6Z6SFsd3c','Probabilidade para iniciantes',['probabilidade']],
+['oiQfucO6L6o','60 questões de probabilidade resolvidas',['probabilidade','questões']],
+['1ZEPQ1glJME','Média, mediana, moda, variância e desvio padrão',['estatística descritiva']]]}
+];
+
+const SEC=[
+ {n:'Engenharia de Software, Arquitetura e Ágil',g:'Conhecimentos específicos'},
+ {n:'Linguagens, Estruturas de Dados e Desenvolvimento',g:'Conhecimentos específicos'},
+ {n:'Banco de Dados e Dados',g:'Conhecimentos específicos'},
+ {n:'DevOps, Cloud e Infraestrutura',g:'Conhecimentos específicos'},
+ {n:'Língua Portuguesa, Inglês e Raciocínio',g:'Conhecimentos básicos'}];
+const K='trilha-ti-v1';
+let S={seen:{},mod:'agil',cur:{},openSec:{},openMod:{}};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.openSec=S.openSec||{};S.openMod=S.openMod||{};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=v=>v[3]&&v[3].includes('l')?'https://www.youtube.com/playlist?list='+v[0]:'https://www.youtube.com/watch?v='+v[0];
+const modOf=id=>M.find(m=>m.id===id)||M[0];
+const cnt=m=>m.v.filter(v=>S.seen[v[0]]).length;
+const play='<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#eee"/></svg>';
+const tick='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#10201d" stroke-width="3" fill="none"/></svg>';
+const chev='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="#9a978f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+
+function art(m,v,i){
+  const h=m.h,f=v[3]||'';
+  const bg=`radial-gradient(120% 90% at 85% 10%,hsl(${h} 34% 34%) 0%,transparent 55%),linear-gradient(135deg,hsl(${h} 24% 20%),hsl(${(h+30)%360} 20% 13%))`;
+  const bd=(f.includes('e')?'<span class="bd">EN</span>':'')+(f.includes('l')?'<span class="bd">Playlist</span>':'');
+  if(!f.includes('l'))return `<img class="yt" src="https://i.ytimg.com/vi/${esc(v[0])}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><div class="cv ph"><span class="k">Aula ${i+1}</span></div><div class="badges">${bd}</div>`;
+  return `<div class="cv" style="background:${bg}"><span class="k">Aula ${i+1} · ${esc(m.n)}</span><span class="t">${esc(v[2][0])}</span></div><div class="badges">${bd}</div>`;
+}
+
+function side(){
+  const curSec=modOf(S.mod).s;
+  let g='',h=`<div class="dh"><b>Temas</b><button class="x" id="close" aria-label="Fechar menu"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#ddd8cd" stroke-width="2" stroke-linecap="round"/></svg></button></div>`;
+  SEC.forEach((sc,si)=>{
+    const n=si+1,mods=M.filter(m=>m.s===n);
+    if(sc.g!==g){g=sc.g;h+=`<div class="grp">${esc(g)}</div>`}
+    const tot=mods.reduce((a,m)=>a+m.v.length,0),done=mods.reduce((a,m)=>a+cnt(m),0);
+    const open=S.openSec[n]!=null?S.openSec[n]:n===curSec;
+    h+=`<details class="acc" data-s="${n}"${open?' open':''}><summary>${chev}<span>${esc(sc.n)}</span><span class="sp">${done}/${tot}</span></summary><div class="in">`;
+    for(const m of mods){
+      const c=cnt(m),pct=Math.round(c/m.v.length*100),mo=S.openMod[m.id]!=null?S.openMod[m.id]:m.id===S.mod;
+      h+=`<details class="sub${m.id===S.mod?' on':''}" data-m="${m.id}"${mo?' open':''}><summary><span class="n"><span class="dot" style="background:${P[m.p].c}"></span>${esc(m.n)}${chev}</span><span class="bar"><i style="width:${pct}%"></i></span><span class="c">${c} de ${m.v.length} aulas</span></summary><ul class="les">`;
+      m.v.forEach((v,i)=>{const sn=!!S.seen[v[0]],cu=m.id===S.mod&&(S.cur[m.id]||0)===i;
+        h+=`<li class="${sn?'sn':''}${cu?' cu':''}"><button class="ck" data-t="${esc(v[0])}" aria-label="${sn?'Desmarcar':'Marcar'} como assistida" aria-pressed="${sn}">${sn?tick:''}</button><button class="lo" data-m="${m.id}" data-i="${i}"><span class="ln">${i+1}.</span> ${esc(v[1])}</button></li>`});
+      h+='</ul></details>';
+    }
+    h+='</div></details>';
+  });
+  h+=`<div class="legend">${Object.values(P).map(p=>`<span><i class="dot" style="background:${p.c}"></i>${p.n.replace('Prioridade ','')}</span>`).join('')}</div>`;
+  const el=document.getElementById('side');el.innerHTML=h;
+  el.querySelectorAll('details.acc').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.s]=d.open;save()}));
+  el.querySelectorAll('details.sub').forEach(d=>d.addEventListener('toggle',()=>{S.openMod[d.dataset.m]=d.open;save()}));
+  const x=document.getElementById('close');if(x)x.onclick=closeMenu;
+}
+
+function totals(list){let n=0,seen=0;for(const v of list){n++;if(S.seen[v[0]])seen++}return {n,seen}}
+
+function ring(){
+  const T=totals(M.flatMap(m=>m.v)),p=T.seen/T.n,C=2*Math.PI*16;
+  document.getElementById('ring').innerHTML=`<span>${T.seen} de ${T.n} aulas</span><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#2c3138" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#7cc0b2" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 20 20)"/><text x="20" y="24" text-anchor="middle" font-size="11" font-family="Inter" fill="#ddd8cd">${Math.round(p*100)}%</text></svg>`;
+}
+
+function panel(){
+  const T=totals(M.flatMap(m=>m.v));
+  const row=(label,list,color)=>{const t=totals(list),pct=t.n?t.seen/t.n*100:0;return `<div class="row"><div class="h"><span>${esc(label)}</span><span>${t.seen}/${t.n} · ${Math.round(pct)}%</span></div><div class="bar"><i style="width:${pct}%;background:${color}"></i></div></div>`};
+  let h=`<h2>Seu progresso</h2><div class="kpis">
+   <div class="kpi"><div class="v">${Math.round(T.seen/T.n*100)}%</div><div class="l">concluído</div></div>
+   <div class="kpi"><div class="v">${T.seen}<small style="font-size:.6em;color:var(--mut)"> / ${T.n}</small></div><div class="l">aulas assistidas</div></div>
+   <div class="kpi"><div class="v">${T.n-T.seen}</div><div class="l">aulas faltando</div></div></div>
+   <h3>Por prioridade</h3>`;
+  for(const k of ['max','alta','mod'])h+=row(P[k].n,M.filter(m=>m.p===k).flatMap(m=>m.v),P[k].c);
+  h+='<h3>Por tema</h3>';
+  SEC.forEach((sc,si)=>{h+=row(sc.n,M.filter(m=>m.s===si+1).flatMap(m=>m.v),'var(--acc)')});
+  h+=`<div class="act" style="margin-top:18px"><button class="btn pri" id="pclose" style="flex:1">Fechar</button></div>`;
+  document.getElementById('panel').innerHTML=h;
+  document.getElementById('pclose').onclick=()=>document.getElementById('sheet').classList.remove('on');
+}
+
+function stage(m){
+  const i=Math.min(S.cur[m.id]||0,m.v.length-1),v=m.v[i],on=!!S.seen[v[0]],isPl=v[3]&&v[3].includes('l');
+  document.getElementById('stage').innerHTML=`
+  <button class="cover" id="player" aria-label="Reproduzir aula aqui">${art(m,v,i)}<span class="pl">${play}</span></button>
+  <div class="info">
+    <span class="chip" style="align-self:flex-start">Aula ${i+1} de ${m.v.length}${v[3]&&v[3].includes('e')?' · em inglês':''}${isPl?' · playlist':''}</span>
+    <h2>${esc(v[1])}</h2>
+    <div><div class="kill">Este vídeo cobre:</div><div class="tags" style="margin-top:6px">${v[2].map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+    <div class="act">
+      <a class="btn pri" href="${url(v)}" target="_blank" rel="noopener">${play.replace('#eee','#10201d').replace(/30/g,'18')} Abrir no YouTube</a>
+      <button class="btn${on?' done':''}" id="mk">${on?'✓ Assistida':'Marcar como assistida'}</button>
+    </div>
+    <div class="nav"><button class="btn" id="pv" ${i===0?'disabled style="opacity:.4"':''}>← Anterior</button><button class="btn" id="nx" ${i===m.v.length-1?'disabled style="opacity:.4"':''}>Próxima →</button></div>
+  </div>`;
+  const pl=document.getElementById('player');
+  pl.onclick=()=>{const src=isPl?`https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(v[0])}&autoplay=1&rel=0`:`https://www.youtube-nocookie.com/embed/${encodeURIComponent(v[0])}?autoplay=1&rel=0&playsinline=1`;
+    const d=document.createElement('div');d.className='cover';d.innerHTML=`<iframe src="${src}" title="${esc(v[1])}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;pl.replaceWith(d)};
+  document.getElementById('mk').onclick=()=>{if(S.seen[v[0]])delete S.seen[v[0]];else S.seen[v[0]]=1;save();render()};
+  document.getElementById('pv').onclick=()=>{S.cur[m.id]=i-1;save();render()};
+  document.getElementById('nx').onclick=()=>{S.cur[m.id]=i+1;save();render()};
+}
+
+function cards(list,q){
+  const hide=document.getElementById('hide').checked;
+  const rows=list.filter(x=>!(hide&&S.seen[x.v[0]]));
+  if(!rows.length){document.getElementById('grid').innerHTML=`<div class="empty">${q?'Nenhuma aula encontrada para essa busca.':'Todas as aulas deste módulo já foram assistidas. Bom trabalho, mestre.'}</div>`;return}
+  const cur=modOf(S.mod);
+  document.getElementById('grid').innerHTML=rows.map(({m,v,i})=>{
+    const isCur=m.id===cur.id&&(S.cur[m.id]||0)===i,seen=!!S.seen[v[0]];
+    return `<button class="card${isCur?' cur':''}${seen?' seen':''}" data-m="${m.id}" data-i="${i}"><div class="th">${art(m,v,i)}${seen?`<span class="ok">${tick}</span>`:''}</div><div class="b"><span class="tt">${esc(v[1])}</span><span class="mt">${q?esc(m.n)+' · ':''}${esc(v[2].join(' · '))}</span></div></button>`;
+  }).join('');
+}
+
+function render(){
+  const m=modOf(S.mod),q=document.getElementById('q').value.trim().toLowerCase();
+  side();ring();
+  document.getElementById('mt').textContent=m.n;
+  document.getElementById('md').textContent=m.d;
+  const c=cnt(m);
+  document.getElementById('mc').innerHTML=`<span class="chip"><span class="dot" style="background:${P[m.p].c}"></span>${P[m.p].n}</span> <span class="chip">${c}/${m.v.length} assistidas</span>`;
+  stage(m);
+  let list;
+  if(q){
+    list=[];M.forEach(mm=>mm.v.forEach((v,i)=>{if((v[1]+' '+v[2].join(' ')+' '+mm.n).toLowerCase().includes(q))list.push({m:mm,v,i})}));
+    document.getElementById('lt').textContent=`Resultados para “${q}” (${list.length})`;
+  }else{
+    list=m.v.map((v,i)=>({m,v,i}));
+    document.getElementById('lt').textContent='Aulas do módulo';
+  }
+  cards(list,q);
+  if(document.getElementById('sheet').classList.contains('on'))panel();
+}
+
+const sideEl=document.getElementById('side'),scrim=document.getElementById('scrim'),menuBtn=document.getElementById('menu');
+function openMenu(){sideEl.classList.add('open');scrim.classList.add('on');menuBtn.setAttribute('aria-expanded','true')}
+function closeMenu(){sideEl.classList.remove('open');scrim.classList.remove('on');menuBtn.setAttribute('aria-expanded','false')}
+menuBtn.addEventListener('click',openMenu);
+scrim.addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();document.getElementById('sheet').classList.remove('on')}});
+document.getElementById('ring').addEventListener('click',()=>{panel();document.getElementById('sheet').classList.add('on')});
+document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.currentTarget.classList.remove('on')});
+sideEl.addEventListener('click',e=>{
+  const ck=e.target.closest('.ck');
+  if(ck){const id=ck.dataset.t;if(S.seen[id])delete S.seen[id];else S.seen[id]=1;save();const sc=sideEl.scrollTop;render();sideEl.scrollTop=sc;return}
+  const lo=e.target.closest('.lo');
+  if(lo){S.mod=lo.dataset.m;S.cur[lo.dataset.m]=+lo.dataset.i;S.openMod[S.mod]=true;S.openSec[modOf(S.mod).s]=true;save();document.getElementById('q').value='';const sc=sideEl.scrollTop;render();sideEl.scrollTop=sc;closeMenu();document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'})}
+});
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;S.mod=b.dataset.m;S.cur[b.dataset.m]=+b.dataset.i;save();document.getElementById('q').value='';render();document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'})});
+document.getElementById('q').addEventListener('input',render);
+document.getElementById('hide').addEventListener('change',render);
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
