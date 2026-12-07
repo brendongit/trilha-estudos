@@ -5,6 +5,10 @@ create table if not exists public.progresso (
   updated_at timestamptz not null default now()
 );
 
+-- Coluna própria pra sequência de dias estudados (streak), separada do resto
+-- do progresso em `data` — mais fácil de inspecionar direto no Table Editor.
+alter table public.progresso add column if not exists active_days jsonb not null default '{}'::jsonb;
+
 alter table public.progresso enable row level security;
 
 create policy "dono le"       on public.progresso for select using (auth.uid() = user_id);

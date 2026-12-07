@@ -9,13 +9,14 @@ depende_de: [02-ARCHITECTURE, 04-MODULES]
 
 ## Tabela `public.progresso` (Supabase, ver `supabase.sql`)
 ```sql
-user_id    uuid primary key references auth.users on delete cascade
-data       jsonb not null default '{}'::jsonb
-updated_at timestamptz not null default now()
+user_id      uuid primary key references auth.users on delete cascade
+data         jsonb not null default '{}'::jsonb
+active_days  jsonb not null default '{}'::jsonb   -- sequência de dias estudados, ver [[CORE-STREAK]]
+updated_at   timestamptz not null default now()
 ```
-RLS: cada usuário só enxerga/altera a própria linha (`auth.uid() = user_id`). Policies existentes: select, insert, update. **Falta policy de delete** — não é necessária nesta fase (não há exclusão de conta pela UI), mas fica registrado como risco em [[CORE-SYNC]].
+RLS: cada usuário só enxerga/altera a própria linha (`auth.uid() = user_id`). Policies existentes: select, insert, update — row-level, cobrem todas as colunas (não precisa de policy por coluna). **Falta policy de delete** — não é necessária nesta fase (não há exclusão de conta pela UI), mas fica registrado como risco em [[CORE-SYNC]].
 
-## Payload `data` (shape do `S` do front-end)
+## Payload `data` (shape do `S` do front-end, sem `activeDays` — essa vive na coluna própria)
 ```ts
 type Progresso = {
   seen: Record<string, 1>,          // chave = id do vídeo do YouTube
@@ -25,7 +26,12 @@ type Progresso = {
   openMod: Record<string, boolean>,  // módulos abertos na sidebar
 }
 ```
-Mesmo shape hoje salvo em `localStorage` sob a chave `trilha-ti-v1` — não há transformação, é serialização direta.
+No `localStorage` (chave `trilha-ti-v1`), o objeto `S` do front-end continua com todos os campos juntos, **incluindo** `activeDays` — a separação em coluna própria é só do lado do Supabase (`flushSync`/`syncOnLogin` montam/desmontam o payload); não há transformação nenhuma no formato local.
+
+## Coluna `active_days` (shape, ver [[CORE-STREAK]])
+```ts
+type ActiveDays = Record<string, 1>  // chave = "AAAA-MM-DD", valor sempre 1
+```
 
 ## Configuração do cliente Supabase (constantes no `index.html`)
 ```js

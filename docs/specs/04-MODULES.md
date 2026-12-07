@@ -17,6 +17,7 @@ depende_de: [02-ARCHITECTURE]
 | CORE-SYNC | Merge, persistência e tempo real do progresso (`S`) no Supabase | AG-09 + AG-10 | em-execução |
 | CORE-DUR | Duração dos vídeos (YouTube Data API) em cache compartilhado no Supabase | AG-09 + AG-10 | em-execução |
 | CORE-TRILHA | Plano de estudo dia-a-dia gerado automaticamente (interleaving das 5 áreas) | AG-02 | em-execução |
+| CORE-STREAK | Sequência de dias estudados (streak) + calendário no header | AG-03 | em-execução |
 
 ## Mapa de dependências
 ```
