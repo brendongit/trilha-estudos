@@ -34,7 +34,7 @@ Merge e persistência do progresso em si — isso é [[CORE-SYNC]]. Este módulo
 - **Erro** (credenciais inválidas, senhas não coincidem, e-mail já cadastrado, rate limit): mensagem de erro inline, sem perder os valores digitados, botão de submit reabilitado.
 
 ## Critérios de aceite
-- [ ] Login com e-mail/senha corretos autentica e atualiza o header sem recarregar a página.
+- [ ] Login/cadastro com sucesso fecha o modal automaticamente (não trava em "Entrando...") e o header atualiza sem recarregar a página.
 - [ ] Login com credenciais erradas mostra erro específico ("e-mail ou senha incorretos"), não um erro técnico genérico.
 - [ ] Cadastro com senhas diferentes é bloqueado no cliente, sem chamar a API.
 - [ ] Cadastro funciona tanto com "Confirm email" ligado (mostra instrução) quanto desligado (loga direto) — não assume nenhum dos dois.

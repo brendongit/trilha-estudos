@@ -32,3 +32,13 @@ Impacto: nenhuma mudança de código ou de `supabase.sql`. Fica registrado como 
 O quê: usuário pediu para trocar o método de login de Magic Link para e-mail+senha, com cadastro e "esqueci minha senha". [[ADR-0001-supabase-magic-link]] marcado como obsoleto, substituído por [[ADR-0002-email-senha]].
 Por quê: login por senha não manda e-mail a cada acesso (só no cadastro, se "Confirm email" estiver ativo, e na recuperação de senha) — resolve de vez o estouro de rate limit do e-mail nativo do Supabase, já que o usuário decidiu não usar SMTP próprio.
 Impacto: `index.html` — `authSheet()` reescrita com 4 modos (login/signup/forgot/reset), nova classe CSS `.linklike` (só usa tokens existentes), `onAuthStateChange` tratando o evento `PASSWORD_RECOVERY`. `docs/specs/01-SCOPE.md` (v1.0→v1.1) e `docs/modules/CORE-AUTH/SPEC.md` (v1.0→v2.0) reescritos. `supabase.sql`/CORE-SYNC não mudam. Descartado: todo o fluxo de Magic Link (`signInWithOtp`).
+
+### 2026-12-07 — Config: "Confirm email" desligado no Supabase
+O quê: primeiro cadastro de teste ficou esperando e-mail de confirmação que nunca chegou (mesmo problema de rate limit do e-mail nativo). Usuário desligou "Confirm email" em Supabase → Authentication → Providers → Email.
+Por quê: elimina a dependência de e-mail no cadastro — `signUp` agora sempre retorna sessão imediata. Nenhuma mudança de código necessária, `authSheet()` já tratava os dois cenários (com e sem confirmação).
+Impacto: nenhum no repositório. Fica registrado porque é uma suposição sobre o comportamento do cadastro em produção — se alguém reativar "Confirm email" no painel, o app volta a pedir confirmação automaticamente (o código não assume um ou outro).
+
+### 2026-12-07 — Bug: modal ficava travado em "Entrando..."
+O quê: após login/cadastro com sucesso, o modal de autenticação nunca fechava sozinho — o usuário via a mensagem "Entrando..." indefinidamente e parecia que o app tinha travado, mesmo com o login já tendo acontecido por trás do modal.
+Correção: `authSheet()` agora fecha o `.sheet` automaticamente (`setTimeout` de 600ms) após sucesso de login ou de cadastro com sessão imediata.
+Impacto: `index.html` (`authSheet`, branches `login` e `signup`). `docs/modules/CORE-AUTH/SPEC.md` critério de aceite atualizado.

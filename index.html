@@ -467,13 +467,13 @@ function authSheet(mode){
     if(mode==='login'){
       const{error}=await sb.auth.signInWithPassword({email,password:pass});
       if(error){msg.textContent='Erro: '+(error.message==='Invalid login credentials'?'e-mail ou senha incorretos.':error.message);btn.disabled=false}
-      else msg.textContent='Entrando...';
+      else{msg.textContent='Entrando...';setTimeout(()=>document.getElementById('sheet').classList.remove('on'),600)}
     }else if(mode==='signup'){
       const pass2=document.getElementById('aPass2').value;
       if(pass!==pass2){msg.textContent='As senhas não coincidem.';btn.disabled=false;return}
       const{data,error}=await sb.auth.signUp({email,password:pass});
       if(error){msg.textContent='Erro: '+error.message;btn.disabled=false}
-      else if(data.session)msg.textContent='Conta criada! Entrando...';
+      else if(data.session){msg.textContent='Conta criada! Entrando...';setTimeout(()=>document.getElementById('sheet').classList.remove('on'),600)}
       else{msg.textContent='Conta criada. Confira seu e-mail para confirmar antes de entrar.';btn.disabled=false}
     }else if(mode==='forgot'){
       const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
