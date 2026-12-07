@@ -458,9 +458,9 @@ function dayContentText(m){
   let out='Você vai atuar como examinador de concurso público de TI.\n\n'
     +'Com base no conteúdo estudado abaixo ('+m.n+'), crie um quiz de 10 questões de múltipla escolha (4 alternativas, 1 correta cada), no nível de dificuldade das provas Cesgranrio pra Petrobras (Engenharia de Software) ou Dataprev — cubra o máximo de tópicos diferentes que der, sem repetir o mesmo assunto em questões demais.\n\n'
     +'Regras importantes:\n'
-    +'- Mostre as 10 questões de uma vez, numeradas, cada uma com as 4 alternativas (A/B/C/D).\n'
-    +'- NÃO diga se acertei ou errei cada resposta enquanto eu for respondendo. Só espere eu te mandar todas as respostas.\n'
-    +'- Só depois que eu responder as 10, revele: quantas acertei (ex.: "7 de 10"), o gabarito completo, e uma explicação curta de cada questão (por que a certa está certa e por que as erradas estão erradas).\n\n'
+    +'- Monte isso como um artefato interativo (página HTML), não como texto no chat: uma questão por vez, com as 4 alternativas em botões clicáveis e um botão "Próxima" pra avançar.\n'
+    +'- Ao clicar numa alternativa e ir pra próxima, NÃO mostre se acertei ou errei — só registre a resposta e siga.\n'
+    +'- Só depois da 10ª questão, mostre uma tela de resultado: quantas acertei (ex.: "7 de 10"), o gabarito completo, e uma explicação curta de cada questão (por que a certa está certa e por que as erradas estão erradas).\n\n'
     +'Conteúdo estudado:\n\n';
   m.v.forEach((v,i)=>{
     const rm=findRealModule(v[0]);

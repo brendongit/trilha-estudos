@@ -133,3 +133,8 @@ Impacto: `index.html` — `copySVG`, `findRealModule()`, `dayContentText()`, `co
 O quê: usuário quer usar o conteúdo copiado pra gerar um quiz no Claude — múltipla escolha, nível Petrobras Eng. Software/Dataprev, sem feedback imediato por questão, só pontuação final no fim.
 Decisão: em vez do usuário ter que escrever esse pedido toda vez, a instrução já vai embutida no texto que o botão "Copiar conteúdo do dia" copia — basta colar direto no Claude. Define 10 questões de múltipla escolha (4 alternativas), nível Cesgranrio/Petrobras/Dataprev, e as 3 regras: mostrar tudo de uma vez, não revelar certo/errado durante, só no final mostrar pontuação + gabarito + explicação.
 Impacto: `index.html` (`dayContentText()` reescrita com o prefixo de instrução). Testado gerando o texto real do Dia 1 em Node — formato conferido.
+
+### 2026-12-07 — Ajuste: quiz como artefato clicável (não texto corrido)
+O quê: usuário pediu que o quiz gerado no Claude seja clicável — uma questão por vez, botão "Próxima" — em vez de texto numerado no chat.
+Decisão: regra reescrita pra pedir explicitamente um artefato interativo (página HTML) com alternativas em botões e navegação por "Próxima", mantendo a regra de não revelar certo/errado até o final.
+Impacto: `index.html` (`dayContentText()`, só o bloco de regras). Testado gerando o texto real de novo em Node — confirmado.
