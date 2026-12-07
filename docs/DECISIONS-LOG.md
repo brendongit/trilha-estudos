@@ -91,3 +91,8 @@ Impacto: `index.html` (`subscribeRealtime`). `docs/modules/CORE-SYNC/SPEC.md` at
 O quê: usuário pediu para contabilizar quanto tempo já foi assistido e quanto falta, usando as durações já cacheadas em [[CORE-DUR]].
 Decisão: `DUR` passou a guardar segundos (não mais o texto "mm:ss") — `fmtDur()` formata duração de 1 vídeo, `fmtHM()` formata totais ("Xh Ymin"), `timeTotals()` soma `S.seen` × duração. Exibido no painel de progresso (`panel()`), como uma barra "Assistido: X de Y" + nota de tempo restante. Playlists não entram na conta (não têm duração única) — registrado como suposição aceita.
 Impacto: `index.html` — `loadDurations()`/`fetchMissingDurations()` agora guardam `dur_seg` em `DUR` (a tabela `video_duracoes` não mudou, já tinha essa coluna); `stage()`/`cards()` passam a formatar via `fmtDur(DUR[v[0]])` em vez de ler texto direto. `docs/modules/CORE-DUR/SPEC.md` atualizado (v1.0→v1.1).
+
+### 2026-12-07 — Ajuste visual: card de tempo em destaque + modal mais largo
+O quê: usuário achou o tempo assistido/restante pouco visível (era só uma linha fina igual às outras) e o modal de progresso estreito.
+Decisão: novo bloco `.timehero` (gradiente entre tokens `--s1`/`--s2`, valor grande em `--acc`, barra de 8px) vem logo abaixo do título "Seu progresso", antes dos 3 KPIs — dá destaque ao tempo restante sem criar token novo (só reusa `--s1`,`--s2`,`--line`,`--acc`,`--mut`, Manrope). `.panel` passou de `max-width:560px/padding:22px` para `640px/padding:30px`.
+Impacto: `index.html` (CSS `.timehero`, `.panel`, `.kpis`; `panel()` reordenado). Nenhuma mudança de dados/lógica, só apresentação.

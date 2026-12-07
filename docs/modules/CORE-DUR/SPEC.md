@@ -34,8 +34,8 @@ Tabela `public.video_duracoes` ([[05-CONTRACTS]]), cliente Supabase, chave da Yo
 - [x] Busca na YouTube API só acontece pra vídeos que ainda não estão no cache remoto.
 - [x] Gravação no cache só ocorre com sessão ativa (RLS exige `authenticated`).
 - [x] Nenhum erro de rede (YouTube API fora do ar, cota excedida) quebra o resto do app.
-- [ ] Painel de progresso mostra "tempo assistido de tempo total" e "tempo restante", com nota explícita de que playlists não entram na conta.
-- [ ] Totais recalculam automaticamente conforme mais durações chegam do cache/API (sem precisar recarregar a página).
+- [x] Painel de progresso mostra "tempo assistido de tempo total" e "tempo restante", com nota explícita de que playlists não entram na conta — em destaque visual (`.timehero`), não como mais uma linha discreta.
+- [x] Totais recalculam automaticamente conforme mais durações chegam do cache/API (sem precisar recarregar a página).
 
 ## Riscos / decisões pendentes
 - A chave da YouTube API fica no cliente (`index.html`), restrita por domínio HTTP referrer — é o padrão aceitável pra chaves client-side do Google, mas registra o risco: se o referrer restriction for removido, qualquer um pode usar a cota com essa chave.

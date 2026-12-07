@@ -164,12 +164,19 @@ button.cover{width:100%;border:0;padding:0;background:#000;cursor:pointer}
 .foot p{margin:0 0 8px}
 .sheet{position:fixed;z-index:30;inset:0;display:none;place-items:center;padding:16px;background:rgba(8,9,11,.6)}
 .sheet.on{display:grid}
-.panel{width:min(560px,100%);max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:22px}
-.panel h2{font-size:24px;font-weight:800;margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
-.kpi{background:var(--s2);border-radius:12px;padding:12px}
+.panel{width:min(640px,100%);max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:30px}
+.panel h2{font-size:24px;font-weight:800;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.kpi{background:var(--s2);border-radius:12px;padding:14px}
 .kpi .v{font:800 clamp(20px,5vw,26px) Manrope,sans-serif;white-space:nowrap}
 .kpi .l{font-size:13px;color:var(--mut)}
+.timehero{background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:24px}
+.timehero .th-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.timehero .th-l{font-size:14px;color:var(--mut)}
+.timehero .th-v{font:800 clamp(26px,6vw,36px) Manrope,sans-serif;color:var(--acc);white-space:nowrap}
+.timehero .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:14px}
+.timehero .bar i{display:block;height:100%;border-radius:8px;background:var(--acc)}
+.timehero .th-sub{font-size:13px;color:var(--mut);margin-top:10px}
 .row{margin-bottom:12px}
 .row .h{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
 .row .h span:last-child{color:var(--mut);white-space:nowrap}
@@ -495,13 +502,16 @@ function panel(){
   const row=(label,list,color)=>{const t=totals(list),pct=t.n?t.seen/t.n*100:0;return `<div class="row"><div class="h"><span>${esc(label)}</span><span>${t.seen}/${t.n} · ${Math.round(pct)}%</span></div><div class="bar"><i style="width:${pct}%;background:${color}"></i></div></div>`};
   let h=AUTH.session?`<div class="acct"><span class="kill">${esc(AUTH.session.user.email)}</span><button class="btn" id="signOut">Sair</button></div>`:'';
   const TT=timeTotals(),tPct=TT.totalSec?TT.seenSec/TT.totalSec*100:0;
-  h+=`<h2>Seu progresso</h2><div class="kpis">
+  h+=`<h2>Seu progresso</h2>
+   <div class="timehero">
+     <div class="th-top"><span class="th-l">Tempo restante estimado</span><span class="th-v">${fmtHM(TT.remSec)}</span></div>
+     <div class="bar"><i style="width:${tPct}%"></i></div>
+     <div class="th-sub">${fmtHM(TT.seenSec)} assistidas de ${fmtHM(TT.totalSec)} no total${TT.known<TT.total?' · calculando a duração de algumas aulas ainda':''} · não conta playlists</div>
+   </div>
+   <div class="kpis">
    <div class="kpi"><div class="v">${Math.round(T.seen/T.n*100)}%</div><div class="l">concluído</div></div>
    <div class="kpi"><div class="v">${T.seen}<small style="font-size:.6em;color:var(--mut)"> / ${T.n}</small></div><div class="l">aulas assistidas</div></div>
    <div class="kpi"><div class="v">${T.n-T.seen}</div><div class="l">aulas faltando</div></div></div>
-   <h3>Tempo de estudo</h3>
-   <div class="row"><div class="h"><span>Assistido</span><span>${fmtHM(TT.seenSec)} de ${fmtHM(TT.totalSec)}</span></div><div class="bar"><i style="width:${tPct}%;background:var(--acc)"></i></div></div>
-   <p class="note">Restam aprox. ${fmtHM(TT.remSec)}${TT.known<TT.total?' (ainda calculando a duração de algumas aulas e não contando playlists, que não têm uma duração única)':' (não conta playlists, que não têm uma duração única)'}.</p>
    <h3>Por prioridade</h3>`;
   for(const k of ['max','alta','mod'])h+=row(P[k].n,M.filter(m=>m.p===k).flatMap(m=>m.v),P[k].c);
   h+='<h3>Por tema</h3>';
