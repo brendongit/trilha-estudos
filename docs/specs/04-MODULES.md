@@ -13,7 +13,7 @@ depende_de: [02-ARCHITECTURE]
 |---|---|---|---|
 | CORE-UI | Tokens, tipografia, componentes base (já existentes em `index.html`) | AG-04 | concluído (legado) |
 | CORE-LAYOUT | Header, sidebar de temas, grid de aulas (já existentes) | AG-03 | concluído (legado) |
-| CORE-AUTH | Login/logout via Supabase Magic Link | AG-09 | planejado |
+| CORE-AUTH | Login/cadastro/recuperação de senha via Supabase (e-mail+senha) | AG-09 | em-execução |
 | CORE-SYNC | Merge e persistência do progresso (`S`) no Supabase | AG-09 + AG-10 | planejado |
 
 ## Mapa de dependências

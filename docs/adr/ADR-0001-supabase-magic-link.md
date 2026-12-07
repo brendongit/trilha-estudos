@@ -1,10 +1,12 @@
 ---
 id: ADR-0001
-versao: 1.0
+versao: 1.1
 atualizado_em: 2026-12-07
 atualizado_por: TL-00
-status: vigente
+status: obsoleto
 ---
+
+> **Obsoleto** — substituído por [[ADR-0002-email-senha]] em 2026-12-07. Motivo: o serviço de e-mail nativo do Supabase tem rate limit baixo (2–4/hora) e Magic Link manda e-mail em *todo* login, o que estourava o limite no uso real. Mantido aqui só para histórico.
 
 # ADR-0001 — Supabase como backend de auth/dados, login por Magic Link
 

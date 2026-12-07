@@ -17,7 +17,7 @@ Uso pessoal do próprio dono do projeto (brendon.ribeiro@lwsim.com.br). Não é 
 O progresso de estudo (aulas marcadas como assistidas, módulo atual, posição) fica só em `localStorage`, por aparelho. Trocar de dispositivo (celular ↔ notebook) perde a visão unificada do progresso.
 
 ## Objetivo desta fase
-Adicionar **login simples** (Magic Link via Supabase Auth — [[ADR-0001-supabase-magic-link]]) e usar o **Supabase** como backend de persistência para sincronizar o progresso entre dispositivos, mantendo `localStorage` como fallback offline/deslogado.
+Adicionar **login simples** (e-mail + senha via Supabase Auth — [[ADR-0002-email-senha]], substituiu o Magic Link do [[ADR-0001-supabase-magic-link]]) e usar o **Supabase** como backend de persistência para sincronizar o progresso entre dispositivos, mantendo `localStorage` como fallback offline/deslogado.
 
 ## Glossário
 - **`M`**: array de módulos de estudo, hardcoded no `<script>` de `index.html` (id, nome, prioridade, descrição, vídeos).

@@ -179,6 +179,7 @@ button.cover{width:100%;border:0;padding:0;background:#000;cursor:pointer}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
 .acct{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .ainput{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--ink);padding:0 14px;font-size:16px}
+.linklike{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font-size:13px;cursor:pointer}
 </style>
 
 <div class="scrim" id="scrim"></div>
@@ -351,14 +352,17 @@ let S={seen:{},mod:'agil',cur:{},openSec:{},openMod:{}};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.openSec=S.openSec||{};S.openMod=S.openMod||{};
 let syncTimer=null;
+function flushSync(){
+  if(!AUTH.session)return;
+  clearTimeout(syncTimer);
+  sb.from('progresso').upsert({user_id:AUTH.session.user.id,data:S,updated_at:new Date().toISOString()})
+    .then(({error})=>{if(error)console.warn('sync do progresso falhou:',error.message)});
+}
 const save=()=>{
   try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
   if(AUTH.session){
     clearTimeout(syncTimer);
-    syncTimer=setTimeout(()=>{
-      sb.from('progresso').upsert({user_id:AUTH.session.user.id,data:S,updated_at:new Date().toISOString()})
-        .then(({error})=>{if(error)console.warn('sync do progresso falhou:',error.message)});
-    },800);
+    syncTimer=setTimeout(flushSync,800);
   }
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -410,26 +414,76 @@ function ring(){
   document.getElementById('ring').innerHTML=`<span>${T.seen} de ${T.n} aulas</span>${login}<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#2c3138" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#7cc0b2" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 20 20)"/><text x="20" y="24" text-anchor="middle" font-size="11" font-family="Inter" fill="#ddd8cd">${Math.round(p*100)}%</text></svg>`;
 }
 
-function authSheet(){
+function authSheet(mode){
   sheetKind='auth';
-  const h=`<h2>Entrar</h2>
-   <p class="kill">Receba um link de acesso por e-mail, sem senha. O progresso sincroniza entre seus aparelhos depois de entrar.</p>
+  mode=mode||'login';
+  let h='';
+  if(mode==='login')h=`<h2>Entrar</h2>
    <form id="authForm" style="margin-top:14px">
-     <input class="ainput" id="authEmail" type="email" required placeholder="seu@email.com" autocomplete="email">
-     <button class="btn pri" type="submit" style="width:100%;margin-top:10px">Enviar link de acesso</button>
+     <input class="ainput" id="aEmail" type="email" required placeholder="seu@email.com" autocomplete="email">
+     <input class="ainput" id="aPass" type="password" required placeholder="Senha" autocomplete="current-password" style="margin-top:10px">
+     <button class="btn pri" type="submit" style="width:100%;margin-top:10px">Entrar</button>
+   </form>
+   <p class="note" id="authMsg" role="status"></p>
+   <p class="note" style="margin-top:10px"><button class="linklike" id="toSignup" type="button">Criar conta</button> · <button class="linklike" id="toForgot" type="button">Esqueci minha senha</button></p>
+   <div class="act" style="margin-top:18px"><button class="btn" id="pclose" style="flex:1">Fechar</button></div>`;
+  else if(mode==='signup')h=`<h2>Criar conta</h2>
+   <form id="authForm" style="margin-top:14px">
+     <input class="ainput" id="aEmail" type="email" required placeholder="seu@email.com" autocomplete="email">
+     <input class="ainput" id="aPass" type="password" required minlength="6" placeholder="Senha (mín. 6 caracteres)" autocomplete="new-password" style="margin-top:10px">
+     <input class="ainput" id="aPass2" type="password" required minlength="6" placeholder="Confirmar senha" autocomplete="new-password" style="margin-top:10px">
+     <button class="btn pri" type="submit" style="width:100%;margin-top:10px">Criar conta</button>
+   </form>
+   <p class="note" id="authMsg" role="status"></p>
+   <p class="note" style="margin-top:10px"><button class="linklike" id="toLogin" type="button">Já tenho conta</button></p>
+   <div class="act" style="margin-top:18px"><button class="btn" id="pclose" style="flex:1">Fechar</button></div>`;
+  else if(mode==='forgot')h=`<h2>Redefinir senha</h2>
+   <p class="kill">Mandamos um link pro seu e-mail pra você escolher uma senha nova.</p>
+   <form id="authForm" style="margin-top:14px">
+     <input class="ainput" id="aEmail" type="email" required placeholder="seu@email.com" autocomplete="email">
+     <button class="btn pri" type="submit" style="width:100%;margin-top:10px">Enviar link</button>
+   </form>
+   <p class="note" id="authMsg" role="status"></p>
+   <p class="note" style="margin-top:10px"><button class="linklike" id="toLogin" type="button">Voltar para entrar</button></p>
+   <div class="act" style="margin-top:18px"><button class="btn" id="pclose" style="flex:1">Fechar</button></div>`;
+  else if(mode==='reset')h=`<h2>Escolha uma nova senha</h2>
+   <form id="authForm" style="margin-top:14px">
+     <input class="ainput" id="aPass" type="password" required minlength="6" placeholder="Nova senha (mín. 6 caracteres)" autocomplete="new-password">
+     <button class="btn pri" type="submit" style="width:100%;margin-top:10px">Salvar nova senha</button>
    </form>
    <p class="note" id="authMsg" role="status"></p>
    <div class="act" style="margin-top:18px"><button class="btn" id="pclose" style="flex:1">Fechar</button></div>`;
   document.getElementById('panel').innerHTML=h;
-  document.getElementById('pclose').onclick=()=>document.getElementById('sheet').classList.remove('on');
+  const pclose=document.getElementById('pclose');if(pclose)pclose.onclick=()=>document.getElementById('sheet').classList.remove('on');
+  const toSignup=document.getElementById('toSignup');if(toSignup)toSignup.onclick=()=>authSheet('signup');
+  const toLogin=document.getElementById('toLogin');if(toLogin)toLogin.onclick=()=>authSheet('login');
+  const toForgot=document.getElementById('toForgot');if(toForgot)toForgot.onclick=()=>authSheet('forgot');
   document.getElementById('authForm').addEventListener('submit',async e=>{
     e.preventDefault();
-    const email=document.getElementById('authEmail').value.trim();
-    const msg=document.getElementById('authMsg'),btn=e.target.querySelector('button');
+    const msg=document.getElementById('authMsg'),btn=e.target.querySelector('button[type="submit"]');
+    const emailEl=document.getElementById('aEmail'),passEl=document.getElementById('aPass');
+    const email=emailEl?emailEl.value.trim():null,pass=passEl?passEl.value:null;
     btn.disabled=true;msg.textContent='Enviando...';
-    const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
-    if(error){msg.textContent='Erro: '+error.message;btn.disabled=false}
-    else{msg.textContent=`Link enviado para ${email}. Abra seu e-mail e toque no link para entrar.`;document.getElementById('authEmail').disabled=true}
+    if(mode==='login'){
+      const{error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error){msg.textContent='Erro: '+(error.message==='Invalid login credentials'?'e-mail ou senha incorretos.':error.message);btn.disabled=false}
+      else msg.textContent='Entrando...';
+    }else if(mode==='signup'){
+      const pass2=document.getElementById('aPass2').value;
+      if(pass!==pass2){msg.textContent='As senhas não coincidem.';btn.disabled=false;return}
+      const{data,error}=await sb.auth.signUp({email,password:pass});
+      if(error){msg.textContent='Erro: '+error.message;btn.disabled=false}
+      else if(data.session)msg.textContent='Conta criada! Entrando...';
+      else{msg.textContent='Conta criada. Confira seu e-mail para confirmar antes de entrar.';btn.disabled=false}
+    }else if(mode==='forgot'){
+      const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+      if(error){msg.textContent='Erro: '+error.message;btn.disabled=false}
+      else msg.textContent='Link enviado! Confira seu e-mail.';
+    }else if(mode==='reset'){
+      const{error}=await sb.auth.updateUser({password:pass});
+      if(error){msg.textContent='Erro: '+error.message;btn.disabled=false}
+      else{msg.textContent='Senha atualizada! Você já está logado.';syncOnLogin();setTimeout(()=>document.getElementById('sheet').classList.remove('on'),1200)}
+    }
   });
 }
 
@@ -511,7 +565,7 @@ function closeMenu(){sideEl.classList.remove('open');scrim.classList.remove('on'
 menuBtn.addEventListener('click',openMenu);
 scrim.addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();document.getElementById('sheet').classList.remove('on')}});
-document.getElementById('ring').addEventListener('click',()=>{AUTH.session?panel():authSheet();document.getElementById('sheet').classList.add('on')});
+document.getElementById('ring').addEventListener('click',()=>{AUTH.session?panel():authSheet('login');document.getElementById('sheet').classList.add('on')});
 document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.currentTarget.classList.remove('on')});
 sideEl.addEventListener('click',e=>{
   const ck=e.target.closest('.ck');
@@ -540,8 +594,14 @@ async function syncOnLogin(){
 
 sb.auth.onAuthStateChange((event,session)=>{
   AUTH.session=session;
+  if(event==='PASSWORD_RECOVERY'){authSheet('reset');document.getElementById('sheet').classList.add('on');return}
   if(session)syncOnLogin();else{ring();if(document.getElementById('sheet').classList.contains('on'))document.getElementById('sheet').classList.remove('on')}
 });
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden')flushSync();
+  else if(AUTH.session)syncOnLogin();
+});
+window.addEventListener('pagehide',flushSync);
 }
 </script>
 </body>

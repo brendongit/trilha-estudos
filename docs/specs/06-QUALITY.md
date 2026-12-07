@@ -8,7 +8,7 @@ depende_de: [01-SCOPE]
 ---
 
 ## Definition of Done desta fase (login + Supabase)
-- [ ] Usuário consegue pedir Magic Link, receber e-mail e voltar autenticado ao app.
+- [ ] Usuário consegue criar conta, logar com e-mail+senha e recuperar a senha (link de e-mail → tela de nova senha).
 - [ ] Logout funciona e não apaga o progresso local.
 - [ ] Progresso feito deslogado, ao logar, é mesclado (não sobrescrito) com o progresso remoto.
 - [ ] Progresso sincroniza entre dois dispositivos logados com a mesma conta (testado manualmente).

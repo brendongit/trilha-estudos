@@ -17,3 +17,18 @@ Impacto: nenhum código alterado, só documentação.
 O quê: confirmado Supabase como backend de auth/dados (já implícito pelo `supabase.sql` existente) e escolhido Magic Link como método de login, entre 3 opções apresentadas (Magic Link / e-mail+senha / OAuth Google).
 Por quê: usuário escolheu explicitamente Magic Link — menor fricção para app de uso pessoal.
 Impacto: define a interface de CORE-AUTH; ver [[ADR-0001-supabase-magic-link]].
+
+### 2026-12-07 — Bug: progresso não aparecia em outro dispositivo logado
+O quê: usuário reportou que marcar uma aula em um dispositivo não refletia em outro já logado com o mesmo e-mail. Causas identificadas em [[CORE-SYNC]]: (1) o `upsert` remoto tinha debounce de 800ms sem flush ao trocar de aba/dispositivo, podendo perder a gravação; (2) uma aba já aberta em outro dispositivo só buscava progresso remoto no login/reload, nunca de novo depois.
+Correção: `flushSync()` dedicado, chamado imediatamente em `visibilitychange`→`hidden` e `pagehide`; e `syncOnLogin()` (merge remoto) chamado também em `visibilitychange`→`visible` quando há sessão ativa.
+Impacto: `index.html` (`save`, nova `flushSync`, novos listeners) e `docs/modules/CORE-SYNC/SPEC.md` (v1.0 → v1.1, critérios de aceite atualizados). Pendente: usuário re-testar o fluxo ponta a ponta.
+
+### 2026-12-07 — Decisão: sem SMTP próprio, só e-mail nativo do Supabase
+O quê: durante o teste, o Magic Link bateu no limite de envio do serviço de e-mail padrão do Supabase ("rate limit exceeded"). Foi oferecida a opção de configurar SMTP próprio (Resend/Gmail) para remover esse limite; usuário decidiu **não** adicionar provedor externo — autenticação fica só pelo Supabase, com o e-mail nativo dele.
+Por quê: preferência do usuário por manter a stack mais simples, sem depender de conta em terceiro provedor.
+Impacto: nenhuma mudança de código ou de `supabase.sql`. Fica registrado como restrição aceita em [[CORE-AUTH]]/`STATE.md`: o serviço nativo limita a ~2–4 e-mails de login por hora; se isso incomodar no uso real, é CR novo (não reabrir sem decisão explícita).
+
+### 2026-12-07 — CR: Magic Link → e-mail + senha (ADR-0002)
+O quê: usuário pediu para trocar o método de login de Magic Link para e-mail+senha, com cadastro e "esqueci minha senha". [[ADR-0001-supabase-magic-link]] marcado como obsoleto, substituído por [[ADR-0002-email-senha]].
+Por quê: login por senha não manda e-mail a cada acesso (só no cadastro, se "Confirm email" estiver ativo, e na recuperação de senha) — resolve de vez o estouro de rate limit do e-mail nativo do Supabase, já que o usuário decidiu não usar SMTP próprio.
+Impacto: `index.html` — `authSheet()` reescrita com 4 modos (login/signup/forgot/reset), nova classe CSS `.linklike` (só usa tokens existentes), `onAuthStateChange` tratando o evento `PASSWORD_RECOVERY`. `docs/specs/01-SCOPE.md` (v1.0→v1.1) e `docs/modules/CORE-AUTH/SPEC.md` (v1.0→v2.0) reescritos. `supabase.sql`/CORE-SYNC não mudam. Descartado: todo o fluxo de Magic Link (`signInWithOtp`).

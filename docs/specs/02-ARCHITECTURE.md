@@ -15,7 +15,7 @@ depende_de: [00-CONTEXT, 01-SCOPE]
 
 ## Stack adicionada nesta fase
 - **Supabase JS Client v2**, carregado via `<script type="module">` e `import` de CDN ESM (ex.: `https://esm.sh/@supabase/supabase-js@2`). **[SUPOSIÇÃO]**: sem bundler, essa é a única forma de usar o SDK sem adicionar build step.
-- **Supabase Auth** — Magic Link ([[ADR-0001-supabase-magic-link]]).
+- **Supabase Auth** — e-mail + senha ([[ADR-0002-email-senha]]; substitui o Magic Link do [[ADR-0001-supabase-magic-link]]).
 - **Supabase Postgres** — tabela `public.progresso` (ver `supabase.sql` na raiz, ainda não versionado no git) com RLS por `user_id`.
 
 ## Fluxo de dados (login + sync)
@@ -30,4 +30,4 @@ depende_de: [00-CONTEXT, 01-SCOPE]
 No próprio `index.html`, como constante. É seguro porque o acesso aos dados é controlado pelas RLS policies da tabela `progresso`, não pela chave. **Não** colocar `service_role key` no cliente — essa nunca é pública.
 
 ## Dependências externas novas
-- Domínio do GitHub Pages precisa estar cadastrado em **Supabase → Authentication → URL Configuration** (Site URL / Redirect URLs), senão o Magic Link não retorna para o app.
+- Domínio do GitHub Pages precisa estar cadastrado em **Supabase → Authentication → URL Configuration** (Site URL / Redirect URLs), senão o link de recuperação de senha não retorna para o app.
