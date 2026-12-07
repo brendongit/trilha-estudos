@@ -25,6 +25,7 @@ Revisão espaçada automática (repetir uma aula já vista depois de X dias) —
 ## Interface pública
 - `buildTrilha()` → `DAYS` (array de pseudo-módulos no mesmo formato de `M`: `{s:1, id:'diaN', n:'Dia N', p:'max', h, d, v:[...]}`), reconstruído em `loadDurations()` e `fetchMissingDurations()`.
 - `DAYS` é consumido por `modOf()` e `side()` exatamente como os módulos reais — **nenhuma aula é duplicada**: cada entrada de `DAYS[].v` é a mesma referência de `[videoId, título, assuntos, flags]` que já existe em `M`, então marcar como assistida pela Trilha ou pelo módulo original é a mesma coisa (`S.seen` é a mesma chave).
+- `dayContentText(m)` / `findRealModule(vid)` / `copyDayContent(id,btn)`: montam um texto com título + tópicos de cada aula do dia (incluindo o módulo de origem entre colchetes, já que um dia mistura vários) e copiam pra área de transferência via `navigator.clipboard.writeText` — botão "Copiar conteúdo do dia" em cada Dia da sidebar, pra colar numa IA externa e gerar questões de concurso.
 
 ## Dependências
 `M`/`SEC` (conteúdo e seções reais), `DUR` ([[CORE-DUR]], duração de cada vídeo), `fmtHM()`.
