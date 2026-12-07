@@ -133,6 +133,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 button.cover{width:100%;border:0;padding:0;background:#000;cursor:pointer}
 .badges{position:absolute;top:12px;right:12px;display:flex;gap:6px}
 .bd{font:600 12px Inter,sans-serif;padding:3px 8px;border-radius:6px;background:rgba(20,22,26,.7);color:#eee}
+.pipbtn{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:8px;background:rgba(20,22,26,.75);border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;color:#eee}
+.pipbtn:hover{background:rgba(20,22,26,.92)}
+.pipbtn svg{width:18px;height:18px}
 .info{display:flex;flex-direction:column;gap:14px;padding:4px 4px 4px 0}
 .info h2{font-size:clamp(20px,2.2vw,26px);font-weight:700}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -442,6 +445,7 @@ function totals(list){let n=0,seen=0;for(const v of list){n++;if(S.seen[v[0]])se
 
 const flameSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
 const calSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+const pipSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/></svg>';
 let streakPopPending=false;
 function streakKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function todayKey(){return streakKey(new Date())}
@@ -632,7 +636,25 @@ function stage(m){
     pl.onclick=()=>{
       playingKey=key;
       const src=isPl?`https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(v[0])}&autoplay=1&rel=0`:`https://www.youtube-nocookie.com/embed/${encodeURIComponent(v[0])}?autoplay=1&rel=0&playsinline=1`;
-      const d=document.createElement('div');d.className='cover';d.innerHTML=`<iframe src="${src}" title="${esc(v[1])}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;pl.replaceWith(d)};
+      const d=document.createElement('div');d.className='cover';d.innerHTML=`<iframe src="${src}" title="${esc(v[1])}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      pl.replaceWith(d);
+      if('documentPictureInPicture' in window){
+        const pipBtn=document.createElement('button');
+        pipBtn.className='pipbtn';pipBtn.setAttribute('aria-label','Abrir em janela flutuante (Picture-in-Picture)');pipBtn.innerHTML=pipSVG;
+        pipBtn.onclick=async e=>{
+          e.stopPropagation();
+          const ifr=d.querySelector('iframe');
+          try{
+            const pipWin=await documentPictureInPicture.requestWindow({width:420,height:236});
+            pipWin.document.body.style.cssText='margin:0;background:#000;overflow:hidden';
+            ifr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
+            pipWin.document.body.appendChild(ifr);
+            playingKey=null;render();
+          }catch(err){console.warn('picture-in-picture falhou:',err.message)}
+        };
+        d.appendChild(pipBtn);
+      }
+    };
   }
   document.getElementById('mk').onclick=()=>{if(S.seen[v[0]])delete S.seen[v[0]];else{S.seen[v[0]]=1;markActiveToday()}save();render()};
   document.getElementById('pv').onclick=()=>{S.cur[m.id]=i-1;save();render()};
