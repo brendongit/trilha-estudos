@@ -494,10 +494,14 @@ function panel(){
   const T=totals(M.flatMap(m=>m.v));
   const row=(label,list,color)=>{const t=totals(list),pct=t.n?t.seen/t.n*100:0;return `<div class="row"><div class="h"><span>${esc(label)}</span><span>${t.seen}/${t.n} · ${Math.round(pct)}%</span></div><div class="bar"><i style="width:${pct}%;background:${color}"></i></div></div>`};
   let h=AUTH.session?`<div class="acct"><span class="kill">${esc(AUTH.session.user.email)}</span><button class="btn" id="signOut">Sair</button></div>`:'';
+  const TT=timeTotals(),tPct=TT.totalSec?TT.seenSec/TT.totalSec*100:0;
   h+=`<h2>Seu progresso</h2><div class="kpis">
    <div class="kpi"><div class="v">${Math.round(T.seen/T.n*100)}%</div><div class="l">concluído</div></div>
    <div class="kpi"><div class="v">${T.seen}<small style="font-size:.6em;color:var(--mut)"> / ${T.n}</small></div><div class="l">aulas assistidas</div></div>
    <div class="kpi"><div class="v">${T.n-T.seen}</div><div class="l">aulas faltando</div></div></div>
+   <h3>Tempo de estudo</h3>
+   <div class="row"><div class="h"><span>Assistido</span><span>${fmtHM(TT.seenSec)} de ${fmtHM(TT.totalSec)}</span></div><div class="bar"><i style="width:${tPct}%;background:var(--acc)"></i></div></div>
+   <p class="note">Restam aprox. ${fmtHM(TT.remSec)}${TT.known<TT.total?' (ainda calculando a duração de algumas aulas e não contando playlists, que não têm uma duração única)':' (não conta playlists, que não têm uma duração única)'}.</p>
    <h3>Por prioridade</h3>`;
   for(const k of ['max','alta','mod'])h+=row(P[k].n,M.filter(m=>m.p===k).flatMap(m=>m.v),P[k].c);
   h+='<h3>Por tema</h3>';
@@ -514,7 +518,7 @@ function stage(m){
   const key=m.id+':'+i;
   const stageEl=document.getElementById('stage');
   const infoHTML=`<div class="info">
-    <span class="chip" style="align-self:flex-start">Aula ${i+1} de ${m.v.length}${v[3]&&v[3].includes('e')?' · em inglês':''}${isPl?' · playlist':''}${DUR[v[0]]?' · '+DUR[v[0]]:''}</span>
+    <span class="chip" style="align-self:flex-start">Aula ${i+1} de ${m.v.length}${v[3]&&v[3].includes('e')?' · em inglês':''}${isPl?' · playlist':''}${DUR[v[0]]!=null?' · '+fmtDur(DUR[v[0]]):''}</span>
     <h2>${esc(v[1])}</h2>
     <div><div class="kill">Este vídeo cobre:</div><div class="tags" style="margin-top:6px">${v[2].map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
     <div class="act">
@@ -546,7 +550,7 @@ function cards(list,q){
   const cur=modOf(S.mod);
   document.getElementById('grid').innerHTML=rows.map(({m,v,i})=>{
     const isCur=m.id===cur.id&&(S.cur[m.id]||0)===i,seen=!!S.seen[v[0]];
-    return `<button class="card${isCur?' cur':''}${seen?' seen':''}" data-m="${m.id}" data-i="${i}"><div class="th">${art(m,v,i)}${seen?`<span class="ok">${tick}</span>`:''}</div><div class="b"><span class="tt">${esc(v[1])}</span><span class="mt">${q?esc(m.n)+' · ':''}${esc(v[2].join(' · '))}${DUR[v[0]]?' · '+DUR[v[0]]:''}</span></div></button>`;
+    return `<button class="card${isCur?' cur':''}${seen?' seen':''}" data-m="${m.id}" data-i="${i}"><div class="th">${art(m,v,i)}${seen?`<span class="ok">${tick}</span>`:''}</div><div class="b"><span class="tt">${esc(v[1])}</span><span class="mt">${q?esc(m.n)+' · ':''}${esc(v[2].join(' · '))}${DUR[v[0]]!=null?' · '+fmtDur(DUR[v[0]]):''}</span></div></button>`;
   }).join('');
 }
 
@@ -596,17 +600,37 @@ function parseISODur(s){
   const h=+(m&&m[1]||0),mi=+(m&&m[2]||0),se=+(m&&m[3]||0);
   return{sec:h*3600+mi*60+se,txt:h?`${h}:${String(mi).padStart(2,'0')}:${String(se).padStart(2,'0')}`:`${mi}:${String(se).padStart(2,'0')}`};
 }
+function fmtDur(sec){
+  const h=Math.floor(sec/3600),mi=Math.floor((sec%3600)/60),se=sec%60;
+  return h?`${h}:${String(mi).padStart(2,'0')}:${String(se).padStart(2,'0')}`:`${mi}:${String(se).padStart(2,'0')}`;
+}
+function fmtHM(sec){
+  const h=Math.floor(sec/3600),mi=Math.round((sec%3600)/60);
+  return h&&mi?`${h}h ${mi}min`:h?`${h}h`:`${mi}min`;
+}
+function timeTotals(){
+  let totalSec=0,seenSec=0,known=0,total=0;
+  M.forEach(m=>m.v.forEach(v=>{
+    if(v[3]&&v[3].includes('l'))return;
+    total++;
+    const sec=DUR[v[0]];
+    if(sec==null)return;
+    known++;totalSec+=sec;
+    if(S.seen[v[0]])seenSec+=sec;
+  }));
+  return{totalSec,seenSec,remSec:totalSec-seenSec,known,total};
+}
 
 async function loadDurations(){
-  const{data,error}=await sb.from('video_duracoes').select('video_id,dur_txt');
-  if(!error&&data){data.forEach(r=>DUR[r.video_id]=r.dur_txt);render()}
+  const{data,error}=await sb.from('video_duracoes').select('video_id,dur_seg');
+  if(!error&&data){data.forEach(r=>DUR[r.video_id]=r.dur_seg);render()}
   fetchMissingDurations();
 }
 
 async function fetchMissingDurations(){
   if(!AUTH.session)return;
   const ids=[...new Set(M.flatMap(mm=>mm.v).filter(v=>!(v[3]&&v[3].includes('l'))).map(v=>v[0]))];
-  const missing=ids.filter(id=>!DUR[id]);
+  const missing=ids.filter(id=>DUR[id]==null);
   if(!missing.length)return;
   for(let i=0;i<missing.length;i+=50){
     const batch=missing.slice(i,i+50);
@@ -614,7 +638,7 @@ async function fetchMissingDurations(){
       const res=await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id='+batch.join(',')+'&key='+YT_API_KEY);
       const j=await res.json();
       const rows=(j.items||[]).map(it=>{const d=parseISODur(it.contentDetails.duration);return{video_id:it.id,dur_seg:d.sec,dur_txt:d.txt}});
-      rows.forEach(r=>DUR[r.video_id]=r.dur_txt);
+      rows.forEach(r=>DUR[r.video_id]=r.dur_seg);
       if(rows.length){const{error}=await sb.from('video_duracoes').upsert(rows);if(error)console.warn('gravar duração falhou:',error.message)}
     }catch(e){console.warn('busca de duração falhou:',e.message)}
   }
