@@ -42,3 +42,14 @@ Impacto: nenhum no repositório. Fica registrado porque é uma suposição sobre
 O quê: após login/cadastro com sucesso, o modal de autenticação nunca fechava sozinho — o usuário via a mensagem "Entrando..." indefinidamente e parecia que o app tinha travado, mesmo com o login já tendo acontecido por trás do modal.
 Correção: `authSheet()` agora fecha o `.sheet` automaticamente (`setTimeout` de 600ms) após sucesso de login ou de cadastro com sessão imediata.
 Impacto: `index.html` (`authSheet`, branches `login` e `signup`). `docs/modules/CORE-AUTH/SPEC.md` critério de aceite atualizado.
+
+### 2026-12-07 — Bug: progresso nunca gravava no Supabase (403 "permission denied")
+O quê: sync entre dispositivos não funcionava porque toda chamada a `progresso` (select/upsert) retornava 403 com `permission denied for table progresso`. Diagnosticado via console do navegador (Network + warning de `flushSync`).
+Causa: `supabase.sql` criava a tabela e as RLS policies, mas nunca dava `GRANT` de `select/insert/update` pro papel `authenticated` do Postgres. RLS só é avaliada depois do GRANT de tabela — sem ele, o Postgres bloqueia antes.
+Correção: adicionado ao `supabase.sql`:
+```sql
+grant usage on schema public to authenticated;
+grant select, insert, update on public.progresso to authenticated;
+```
+Usuário rodou manualmente no SQL Editor do Supabase (não precisou recriar a tabela).
+Impacto: `supabase.sql` (versionado). Nenhuma mudança em `index.html` — o código de CORE-SYNC estava correto, o bug era só de permissão no banco.
