@@ -1,6 +1,6 @@
 ---
 id: 01-SCOPE
-versao: 1.1
+versao: 1.2
 atualizado_em: 2026-12-07
 atualizado_por: TL-00
 status: vigente
@@ -13,6 +13,8 @@ depende_de: [00-CONTEXT]
 - Sincronização do objeto de progresso `S` entre dispositivos logados, usando a tabela `public.progresso`.
 - Fallback total em `localStorage` quando deslogado ou offline — o app continua funcional sem login (mantém o comportamento atual).
 - Merge não-destrutivo entre progresso local e remoto no primeiro login de um dispositivo.
+- Duração de cada vídeo (YouTube Data API), cacheada no Supabase, com total de tempo assistido/restante no painel de progresso ([[CORE-DUR]]).
+- **Trilha de Estudo** ([[CORE-TRILHA]]): plano dia-a-dia gerado automaticamente a partir do conteúdo existente, misturando as 5 grandes áreas (interleaving) em blocos de ~2h30, virando a seção padrão/recomendada da sidebar.
 
 ## O que NÃO É (escopo negativo)
 - **Não** há múltiplos perfis, equipes ou compartilhamento de progresso entre usuários.
@@ -20,3 +22,4 @@ depende_de: [00-CONTEXT]
 - **Não** há painel administrativo, edição de aulas/módulos via UI (continua editando o array `M` no código).
 - **Não** há backend próprio (API custom) — toda a lógica de servidor é o próprio Supabase (Auth + Postgres + RLS).
 - **Não** há migração de banco via CLI/CI nesta fase — o `supabase.sql` é aplicado manualmente no SQL Editor do Supabase (já é a prática adotada, ver comentário no topo do arquivo).
+- **Não** há revisão espaçada automática dentro do app (repetir aula já vista depois de X dias) — os simulados externos do usuário, nos fins de semana, cobrem esse papel. Nem data/calendário real amarrado aos "Dias" da Trilha — é sequencial e autopaceado, de propósito.

@@ -1,6 +1,6 @@
 ---
 id: STATE
-versao: 1.3
+versao: 1.4
 atualizado_em: 2026-12-07
 atualizado_por: TL-00
 status: vigente
@@ -10,38 +10,39 @@ status: vigente
 
 ## Ficha
 - **Nome:** Trilha TI · Concurso
-- **Tipo:** PWA estática pessoal (sem backend próprio; Supabase como BaaS a partir desta fase)
-- **Stack:** HTML/CSS/JS vanilla, sem bundler; Supabase JS v2 via CDN ESM
-- **Estágio:** CORE-AUTH trocado para e-mail+senha (ADR-0002); CORE-SYNC com bugfix de visibilidade; **pendente QA manual completo**
-- **Objetivo atual:** login por e-mail+senha + progresso sincronizado via Supabase
+- **Tipo:** PWA estática pessoal (sem backend próprio; Supabase como BaaS)
+- **Stack:** HTML/CSS/JS vanilla, sem bundler; Supabase JS v2 via CDN ESM; YouTube Data API v3 (cliente)
+- **Estágio:** login (e-mail+senha), sync de progresso (com tempo real parcial), duração dos vídeos e Trilha de Estudo (plano dia-a-dia automático) todos implementados nesta sessão — **última mudança (CORE-TRILHA) ainda não testada no navegador nem comitada**
+- **Objetivo atual:** validar a Trilha de Estudo no navegador e fechar o ciclo
 
 ## WIP — ciclo #1
 | Tarefa | Agente | Módulo | Arquivos (lock) | Status |
 |---|---|---|---|---|
-| — | — | — | — | nenhuma em execução — ciclo #1 em review manual (AG-06), rodada 3 |
+| — | — | — | — | nenhuma em execução — aguardando QA manual da Trilha de Estudo |
 
-## Concluídos
-- Bootstrap da documentação (`docs/**`) — 2026-12-07.
-- ADR-0001 (Supabase + Magic Link) — 2026-12-07. **Obsoleto desde a mesma data**, ver ADR-0002.
-- CORE-AUTH v1 (Magic Link) implementado e CORE-SYNC implementado em `index.html` — 2026-12-07. Commit `bdb458e`, já em `origin/main`.
-- Bugfix CORE-SYNC (flush em `visibilitychange`/`pagehide` + refetch ao focar) — 2026-12-07.
-- **ADR-0002**: CORE-AUTH reescrito para e-mail+senha (login/cadastro/esqueci senha/nova senha) — 2026-12-07, motivado por rate limit do e-mail nativo do Supabase + decisão do usuário de não usar SMTP próprio.
+## Concluídos (nesta sessão, 2026-12-07)
+- Bootstrap da documentação (`docs/**`).
+- [[CORE-AUTH]]: login trocado de Magic Link (ADR-0001, obsoleto) para e-mail+senha (ADR-0002) — login/cadastro/esqueci-senha/nova-senha, modal fecha sozinho ao concluir.
+- [[CORE-SYNC]]: progresso sincroniza no login/reload (merge) e em tempo real só pra `seen` (Realtime); `GRANT` de tabela corrigido (bug "permission denied"); logout zera a tela (dado continua no Supabase); bug do vídeo "revertendo" ao trocar rápido corrigido (`syncOnLogin` só em `SIGNED_IN`/`INITIAL_SESSION`, Realtime não toca mais em `mod`/`cur`); bug do player sendo destruído por re-renders de fundo corrigido (`playingKey`).
+- [[CORE-DUR]]: duração de cada vídeo (YouTube Data API v3) cacheada na tabela `public.video_duracoes` (compartilhada, leitura pública/escrita autenticada); mostrada no chip da aula e nos cards; tempo assistido/restante calculado e exibido em destaque (`.timehero`) no painel de progresso; modal do painel alargado (560→640px) e com mais respiro (padding 22→30px).
+- [[CORE-TRILHA]]: novo — plano de estudo dia-a-dia gerado automaticamente (interleaving das 5 áreas, ~2h30/dia), nova seção "Sua Trilha de Estudo" no topo da sidebar, novo default `S.mod='dia1'`. Testado isoladamente em Node (lógica de distribuição), **não testado no navegador ainda**.
 
 ## Bloqueios
 - Nenhum bloqueio técnico. **Pendente:**
-  1. Commit/push das mudanças desta sessão (bugfix do CORE-SYNC + reescrita do CORE-AUTH para e-mail+senha) — ainda não comitadas.
-  2. QA manual completo: criar conta, (confirmar e-mail se "Confirm email" estiver ativo no Supabase), logar, deslogar, testar "esqueci minha senha", e o teste de sync entre dois dispositivos que já estava pendente.
+  1. Testar a Trilha de Estudo no navegador: sidebar mostra a seção nova, abre no Dia 1, marcar aula reflete no módulo original e vice-versa, os "Dias" fazem sentido (misturados, ~2h30 cada).
+  2. Commit/push de tudo (`index.html` + `supabase.sql` + `docs/**`) — nada desta sessão foi comitado ainda.
+  3. Re-confirmar o teste de sync entre dois dispositivos (ficou pendente de uma rodada anterior, mas os bugs de Realtime/GRANT que o afetavam já foram corrigidos).
 
 ## Riscos registrados (não bloqueiam)
-- Falta policy de `delete` em `public.progresso` (ver [[CORE-SYNC]]) — sem impacto hoje.
-- Estratégia de merge é "remoto como base" sem timestamp por campo — adequada para 1 usuário/poucos dispositivos ([[CORE-SYNC]]).
-- Sem Supabase Realtime: duas abas abertas simultaneamente só sincronizam entre si ao perder/ganhar foco (`visibilitychange`), não instantaneamente.
-- Sem SMTP próprio: cadastro (se "Confirm email" ativo) e recuperação de senha ainda usam o e-mail nativo do Supabase (~2–4/hora) — bem mais raro de bater no limite que o Magic Link antigo, mas não é zero.
+- Falta policy de `delete` em `public.progresso` — sem impacto hoje.
+- Sem Supabase Realtime pra `mod`/`cur` (posição de navegação) — só `seen` é ao vivo; posição sincroniza no login/reload. Decisão deliberada (ver `DECISIONS-LOG`, bug do vídeo revertendo).
+- Sem SMTP próprio — cadastro/recuperação de senha usam o e-mail nativo do Supabase (~2–4/hora).
+- CORE-TRILHA: playlists ficam fora do plano dia-a-dia; estimativa de duração usa fallback (480s) até as durações reais carregarem, podendo reorganizar os primeiros "Dias" logo depois de abrir o app.
 
-### HANDOFF — 2026-12-07 (rodada 3)
-Feito: ADR-0002 — CORE-AUTH trocado de Magic Link para e-mail+senha (login, cadastro, esqueci senha, nova senha via evento `PASSWORD_RECOVERY`). `docs/specs/01-SCOPE.md`, `docs/modules/CORE-AUTH/SPEC.md` e `DECISIONS-LOG.md` atualizados. ADR-0001 marcado obsoleto.
-Em andamento: `index.html` com a reescrita de `authSheet()` e o bugfix de CORE-SYNC da rodada anterior — **tudo ainda não comitado**.
-Bloqueios: nenhum técnico. Falta commit/push e o QA manual completo (cadastro, login, esqueci senha, sync entre dispositivos).
-Decisões novas: ADR-0002 (substitui ADR-0001).
-Próximo passo: usuário commita e testa: criar conta → (confirmar e-mail se aplicável) → logar → marcar aula → trocar de dispositivo logado → confirmar sync → testar "esqueci minha senha". Se tudo passar, ciclo #1 fecha como DONE.
-Specs alteradas: `docs/specs/01-SCOPE.md` (v1.0→v1.1), `docs/modules/CORE-AUTH/SPEC.md` (v1.0→v2.0), `docs/adr/ADR-0001-supabase-magic-link.md` (obsoleto), novo `docs/adr/ADR-0002-email-senha.md`.
+### HANDOFF — 2026-12-07 (rodada 4)
+Feito: CORE-DUR (duração + tempo assistido/restante em destaque) e CORE-TRILHA (plano dia-a-dia automático, interleaving) implementados, além de 3 bugfixes de CORE-SYNC/player encontrados em QA ao vivo com o usuário (permission denied, vídeo revertendo, player sendo destruído). Tudo documentado em `DECISIONS-LOG.md`.
+Em andamento: `index.html`, `supabase.sql` (tabela `video_duracoes` + grants + realtime) e `docs/**` — **nada comitado ainda** nesta sessão.
+Bloqueios: nenhum técnico. Falta QA manual da Trilha de Estudo no navegador e commit/push de tudo.
+Decisões novas: nenhum ADR novo nesta rodada (CORE-TRILHA não envolveu decisão irreversível de arquitetura, é geração de conteúdo a partir do que já existe).
+Próximo passo: usuário testa a Trilha no navegador (recarregar, ver sidebar, abrir Dia 1, marcar uma aula) → se ok, commit de tudo → re-testar sync entre dispositivos → ciclo #1 fecha como DONE.
+Specs alteradas: `docs/specs/01-SCOPE.md` (v1.1→v1.2), `docs/specs/04-MODULES.md`, novo `docs/modules/CORE-TRILHA/SPEC.md`, `docs/modules/CORE-SYNC/SPEC.md` e `docs/modules/CORE-DUR/SPEC.md` (vários bugfixes/ajustes registrados ao longo da sessão).
