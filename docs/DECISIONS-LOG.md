@@ -63,3 +63,8 @@ Impacto: `index.html` — `subscribeRealtime()`/`unsubscribeRealtime()` novas, c
 O quê: usuário notou que a % de progresso continuava aparecendo depois de deslogar (achou que fosse cache do navegador — não é, é `localStorage`, que por design não era apagado no logout). Pedido para zerar a tela ao sair.
 Decisão: no evento `SIGNED_OUT` (não em qualquer sessão nula — isso excluiria indevidamente quem nunca logou), resetar `S` para o estado inicial vazio e limpar o `localStorage`. O dado real permanece intacto no Supabase e volta ao logar de novo.
 Impacto: `index.html` — bloco `SIGNED_OUT` dedicado dentro de `onAuthStateChange`, antes do `if(session)` genérico. `docs/modules/CORE-AUTH/SPEC.md` atualizado (estados e critérios de aceite).
+
+### 2026-12-07 — Novo módulo CORE-DUR: duração dos vídeos, cache no Supabase (não local)
+O quê: usuário pediu para mostrar a duração de cada aula junto das informações do vídeo. Pedido inicial era cachear em `localStorage`; usuário corrigiu para guardar no banco (Supabase), compartilhado entre dispositivos/visitantes.
+Por quê: scraping da página do YouTube não funciona (testado via WebFetch, duração não vem no conteúdo processado) — única via confiável é a YouTube Data API v3, que exige API key. Usuário criou a chave (restrita por HTTP referrer ao domínio do GitHub Pages) e pediu cache em banco em vez de local, pra não depender de cada navegador buscar de novo.
+Impacto: novo módulo [[CORE-DUR]]. `supabase.sql` — nova tabela `video_duracoes` (RLS: leitura pública, escrita só autenticado). `index.html` — `loadDurations()`, `fetchMissingDurations()`, `parseISODur()`, exibição em `stage()` e `cards()`. `docs/specs/04-MODULES.md` e `docs/specs/05-CONTRACTS.md` atualizados.

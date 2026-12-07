@@ -36,3 +36,18 @@ const SUPABASE_ANON_KEY = '<anon-key>';    // pública, protegida por RLS
 
 ## Evento de auth consumido pelo front-end
 `supabase.auth.onAuthStateChange((event, session) => ...)` — único ponto de entrada que liga CORE-AUTH a CORE-SYNC.
+
+## Tabela `public.video_duracoes` (Supabase, ver `supabase.sql`, [[CORE-DUR]])
+```sql
+video_id   text primary key      -- id do vídeo do YouTube (v[0] no array M)
+dur_seg    integer not null      -- duração em segundos
+dur_txt    text not null         -- duração formatada ("mm:ss" ou "h:mm:ss")
+updated_at timestamptz not null default now()
+```
+RLS: `select` público (`anon` + `authenticated`); `insert`/`update` só `authenticated`. Sem `user_id` — não é dado por usuário, é cache global de metadado do YouTube.
+
+## Chave da YouTube Data API v3 (constante no `index.html`)
+```js
+const YT_API_KEY = '<api-key>'; // restrita por HTTP referrer a https://brendongit.github.io/*
+```
+Pública no cliente por necessidade (chamada é feita do navegador), mitigada pela restrição de domínio no Google Cloud Console — nunca usar aqui uma chave sem restrição.

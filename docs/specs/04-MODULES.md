@@ -14,12 +14,14 @@ depende_de: [02-ARCHITECTURE]
 | CORE-UI | Tokens, tipografia, componentes base (já existentes em `index.html`) | AG-04 | concluído (legado) |
 | CORE-LAYOUT | Header, sidebar de temas, grid de aulas (já existentes) | AG-03 | concluído (legado) |
 | CORE-AUTH | Login/cadastro/recuperação de senha via Supabase (e-mail+senha) | AG-09 | em-execução |
-| CORE-SYNC | Merge e persistência do progresso (`S`) no Supabase | AG-09 + AG-10 | planejado |
+| CORE-SYNC | Merge, persistência e tempo real do progresso (`S`) no Supabase | AG-09 + AG-10 | em-execução |
+| CORE-DUR | Duração dos vídeos (YouTube Data API) em cache compartilhado no Supabase | AG-09 + AG-10 | em-execução |
 
 ## Mapa de dependências
 ```
 CORE-UI  ──┐
            ├──> CORE-AUTH ──> CORE-SYNC
 CORE-LAYOUT┘
+CORE-DUR (independente — só precisa do cliente Supabase; grava só se CORE-AUTH tiver sessão)
 ```
-CORE-AUTH precisa existir (expor sessão/usuário) antes de CORE-SYNC poder decidir quando sincronizar. Nenhuma dependência circular.
+CORE-AUTH precisa existir (expor sessão/usuário) antes de CORE-SYNC poder decidir quando sincronizar. CORE-DUR lê o cache de qualquer estado (logado ou não) mas só grava com sessão ativa. Nenhuma dependência circular.

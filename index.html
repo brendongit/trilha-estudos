@@ -203,6 +203,8 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 {
 const sb=createClient('https://fxwizxtblsrmjgivqdqy.supabase.co','sb_publishable_296hL8jeuvJ0tHFXt6BXDA_PX8cdCry');
 let AUTH={session:null};
+const YT_API_KEY='AIzaSyBdzmp7gr94ccXrGmixeo1NMM4nghbd-vw';
+let DUR={};
 const P={max:{n:'Prioridade máxima',c:'var(--max)'},alta:{n:'Prioridade alta',c:'var(--alta)'},mod:{n:'Prioridade moderada',c:'var(--mod)'}};
 // [id, título, assuntos que cobre, flags: e=inglês, l=playlist]
 const M=[
@@ -511,7 +513,7 @@ function stage(m){
   document.getElementById('stage').innerHTML=`
   <button class="cover" id="player" aria-label="Reproduzir aula aqui">${art(m,v,i)}<span class="pl">${play}</span></button>
   <div class="info">
-    <span class="chip" style="align-self:flex-start">Aula ${i+1} de ${m.v.length}${v[3]&&v[3].includes('e')?' · em inglês':''}${isPl?' · playlist':''}</span>
+    <span class="chip" style="align-self:flex-start">Aula ${i+1} de ${m.v.length}${v[3]&&v[3].includes('e')?' · em inglês':''}${isPl?' · playlist':''}${DUR[v[0]]?' · '+DUR[v[0]]:''}</span>
     <h2>${esc(v[1])}</h2>
     <div><div class="kill">Este vídeo cobre:</div><div class="tags" style="margin-top:6px">${v[2].map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
     <div class="act">
@@ -535,7 +537,7 @@ function cards(list,q){
   const cur=modOf(S.mod);
   document.getElementById('grid').innerHTML=rows.map(({m,v,i})=>{
     const isCur=m.id===cur.id&&(S.cur[m.id]||0)===i,seen=!!S.seen[v[0]];
-    return `<button class="card${isCur?' cur':''}${seen?' seen':''}" data-m="${m.id}" data-i="${i}"><div class="th">${art(m,v,i)}${seen?`<span class="ok">${tick}</span>`:''}</div><div class="b"><span class="tt">${esc(v[1])}</span><span class="mt">${q?esc(m.n)+' · ':''}${esc(v[2].join(' · '))}</span></div></button>`;
+    return `<button class="card${isCur?' cur':''}${seen?' seen':''}" data-m="${m.id}" data-i="${i}"><div class="th">${art(m,v,i)}${seen?`<span class="ok">${tick}</span>`:''}</div><div class="b"><span class="tt">${esc(v[1])}</span><span class="mt">${q?esc(m.n)+' · ':''}${esc(v[2].join(' · '))}${DUR[v[0]]?' · '+DUR[v[0]]:''}</span></div></button>`;
   }).join('');
 }
 
@@ -578,6 +580,37 @@ document.getElementById('q').addEventListener('input',render);
 document.getElementById('hide').addEventListener('change',render);
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+loadDurations();
+
+function parseISODur(s){
+  const m=s.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  const h=+(m&&m[1]||0),mi=+(m&&m[2]||0),se=+(m&&m[3]||0);
+  return{sec:h*3600+mi*60+se,txt:h?`${h}:${String(mi).padStart(2,'0')}:${String(se).padStart(2,'0')}`:`${mi}:${String(se).padStart(2,'0')}`};
+}
+
+async function loadDurations(){
+  const{data,error}=await sb.from('video_duracoes').select('video_id,dur_txt');
+  if(!error&&data){data.forEach(r=>DUR[r.video_id]=r.dur_txt);render()}
+  fetchMissingDurations();
+}
+
+async function fetchMissingDurations(){
+  if(!AUTH.session)return;
+  const ids=[...new Set(M.flatMap(mm=>mm.v).filter(v=>!(v[3]&&v[3].includes('l'))).map(v=>v[0]))];
+  const missing=ids.filter(id=>!DUR[id]);
+  if(!missing.length)return;
+  for(let i=0;i<missing.length;i+=50){
+    const batch=missing.slice(i,i+50);
+    try{
+      const res=await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id='+batch.join(',')+'&key='+YT_API_KEY);
+      const j=await res.json();
+      const rows=(j.items||[]).map(it=>{const d=parseISODur(it.contentDetails.duration);return{video_id:it.id,dur_seg:d.sec,dur_txt:d.txt}});
+      rows.forEach(r=>DUR[r.video_id]=r.dur_txt);
+      if(rows.length){const{error}=await sb.from('video_duracoes').upsert(rows);if(error)console.warn('gravar duração falhou:',error.message)}
+    }catch(e){console.warn('busca de duração falhou:',e.message)}
+  }
+  render();
+}
 
 async function syncOnLogin(){
   const{data,error}=await sb.from('progresso').select('data').eq('user_id',AUTH.session.user.id).maybeSingle();
@@ -591,6 +624,7 @@ async function syncOnLogin(){
   }
   save();render();
   subscribeRealtime();
+  fetchMissingDurations();
 }
 
 let rtChannel=null;

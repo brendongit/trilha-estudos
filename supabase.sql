@@ -20,3 +20,23 @@ grant select, insert, update on public.progresso to authenticated;
 -- logados na mesma conta refletirem marcação de aula na hora, sem precisar focar a aba.
 -- Se der erro "already member", é porque já está habilitada — pode ignorar.
 alter publication supabase_realtime add table public.progresso;
+
+-- Cache de duração dos vídeos do YouTube, compartilhado (não é por usuário).
+-- Qualquer um pode ler (inclusive deslogado); só quem está logado pode gravar
+-- (é o navegador do dono que busca na YouTube Data API e guarda aqui).
+create table if not exists public.video_duracoes (
+  video_id   text primary key,
+  dur_seg    integer not null,
+  dur_txt    text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.video_duracoes enable row level security;
+
+create policy "qualquer um le"  on public.video_duracoes for select using (true);
+create policy "logado grava"    on public.video_duracoes for insert to authenticated with check (true);
+create policy "logado atualiza" on public.video_duracoes for update to authenticated using (true) with check (true);
+
+grant usage on schema public to anon;
+grant select on public.video_duracoes to anon, authenticated;
+grant insert, update on public.video_duracoes to authenticated;
