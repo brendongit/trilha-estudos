@@ -356,6 +356,14 @@ const SEC=[
  {n:'Banco de Dados e Dados',g:'Conhecimentos específicos'},
  {n:'DevOps, Cloud e Infraestrutura',g:'Conhecimentos específicos'},
  {n:'Língua Portuguesa, Inglês e Raciocínio',g:'Conhecimentos básicos'}];
+const TRILHA_SECS=[
+ {nome:'Engenharia de Software, Arquitetura e Ágil',ids:['agil','req','arq','qual']},
+ {nome:'Linguagens, Estruturas de Dados e Desenvolvimento',ids:['ed','prog','web']},
+ {nome:'Banco de Dados e Dados',ids:['bd','bi']},
+ {nome:'DevOps, Cloud, Infra, Segurança e Governança',ids:['devops','cloud','so','seg','gov']},
+ {nome:'Português, Inglês e Raciocínio',ids:['pt','en','rl']}
+];
+const TRILHA_SEC_POR_DIA=9000; // ~2h30, meio do intervalo de 2-3h/dia pedido
 let DAYS=buildTrilha();
 const K='trilha-ti-v1';
 let sheetKind=null;
@@ -632,15 +640,6 @@ function timeTotals(){
   }));
   return{totalSec,seenSec,remSec:totalSec-seenSec,known,total};
 }
-
-const TRILHA_SECS=[
- {nome:'Engenharia de Software, Arquitetura e Ágil',ids:['agil','req','arq','qual']},
- {nome:'Linguagens, Estruturas de Dados e Desenvolvimento',ids:['ed','prog','web']},
- {nome:'Banco de Dados e Dados',ids:['bd','bi']},
- {nome:'DevOps, Cloud, Infra, Segurança e Governança',ids:['devops','cloud','so','seg','gov']},
- {nome:'Português, Inglês e Raciocínio',ids:['pt','en','rl']}
-];
-const TRILHA_SEC_POR_DIA=9000; // ~2h30, meio do intervalo de 2-3h/dia pedido
 
 function roundRobinQueue(mods){
   const qs=mods.map(m=>m.v.filter(v=>!(v[3]&&v[3].includes('l'))).slice());
