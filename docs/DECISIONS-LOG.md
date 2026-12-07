@@ -74,3 +74,9 @@ O quê: usuário relatou que, ao trocar de aula, às vezes o app "voltava" pra a
 Causa: `onAuthStateChange` chamava `syncOnLogin()` (merge com o progresso remoto, incluindo `S.mod`) em **qualquer** evento com sessão ativa — inclusive `TOKEN_REFRESHED`, que o Supabase dispara periodicamente pra renovar o token, sem relação com login/logout. Se esse evento disparasse antes do `upsert` debounced (800ms) ter enviado a navegação mais recente, o merge trazia de volta o `mod`/vídeo que ainda estava salvo no banco, sobrescrevendo a navegação local.
 Correção: `syncOnLogin()` agora só roda em `event==='SIGNED_IN'` ou `'INITIAL_SESSION'`. Outros eventos (`TOKEN_REFRESHED`, `USER_UPDATED` etc.) só atualizam `AUTH.session`, sem repetir o merge.
 Impacto: `index.html` (`onAuthStateChange`). `docs/modules/CORE-SYNC/SPEC.md` risco documentado.
+
+### 2026-12-07 — Bug: player de vídeo travava/resetava enquanto logado
+O quê: usuário relatou que dar play ou alternar vídeos "ficava bugado" só quando logado.
+Causa: `render()` chama `stage(m)`, que reconstruía o `#stage` inteiro (`innerHTML`) toda vez — inclusive quando o `render()` era disparado por eventos de fundo só existentes quando logado (eco do Realtime, `loadDurations()`/`fetchMissingDurations()` completando, merge de login). Isso destruía o `<iframe>` que estava tocando e voltava pra miniatura, mesmo sem o usuário ter feito nada.
+Correção: `stage(m)` agora só reconstrói o player (thumbnail/iframe) quando o vídeo de destino muda (`key = módulo+índice` diferente do que está tocando); se for o mesmo vídeo já em reprodução, só atualiza o painel de informações ao lado (`.info`), preservando o iframe. Navegação explícita (Próxima/Anterior/clicar outra aula) continua resetando pro thumbnail normalmente.
+Impacto: `index.html` (`stage()`, nova variável `playingKey`). Nenhuma mudança em `supabase.sql` ou nos outros módulos.
